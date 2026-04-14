@@ -1,0 +1,200 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Politiques Organisationnelles (8.08)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Conformité & Risques</a>
+            </li>
+            <li class="breadcrumb-item active">Politiques & Gouvernance</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Stockage des politiques internes approuvées et de leur cycle de
+              vie
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddModal('lg')"
+              >
+                <i class="las la-file-alt me-1"></i> Enregistrer Nouvelle
+                Politique
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="polTitre" (sort)="onSort($event)">
+                  Titre (POL_ID)
+                </th>
+                <th scope="col" sortable="polVersion" (sort)="onSort($event)">
+                  Version & Approbation
+                </th>
+                <th
+                  scope="col"
+                  sortable="polProchaineRevue"
+                  (sort)="onSort($event)"
+                >
+                  Prochaine Revue (Délai)
+                </th>
+                <th
+                  scope="col"
+                  sortable="polObligationFormation"
+                  (sort)="onSort($event)"
+                >
+                  Formation Requise
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (politique of produits$ | async; track politique.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ politique?.polTitre }}</span>
+                    <small class="d-block text-muted"
+                      >ID: {{ politique?.id }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold"
+                      >V. {{ politique?.polVersion }}</span
+                    >
+                    <small class="d-block text-muted"
+                      >Approbation:
+                      {{
+                        politique.polDateApprobation | date: 'shortDate'
+                      }}</small
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="badge fs-6"
+                      [ngClass]="
+                        getRevueStatusClass(politique.polProchaineRevue)
+                      "
+                    >
+                      {{ getRevueStatusLabel(politique.polProchaineRevue) }}
+                    </span>
+                    <small class="d-block text-muted"
+                      >Prévue:
+                      {{
+                        politique.polProchaineRevue | date: 'shortDate'
+                      }}</small
+                    >
+                  </td>
+                  <td>
+                    @if (politique.polObligationFormation) {
+                      <span class="badge bg-success">Oui</span>
+                    } @else {
+                      <span class="badge bg-info">Non</span>
+                    }
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openEditModal(politique)"
+                        title="Ouvrir Fiche de Suivi"
+                      >
+                        <i class="las la-folder-open me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-primary"
+                          href="javascript:void(0);"
+                          target="_blank"
+                          ><i class="las la-file-download me-2"></i>Télécharger
+                          (POL_DOCUMENT_REF)</a
+                        >
+                        <a
+                          class="dropdown-item text-warning"
+                          (click)="openEditModal(politique)"
+                          href="javascript:void(0);"
+                          ><i class="las la-sync-alt me-2"></i>Enregistrer
+                          Nouvelle Revue</a
+                        >
+                        <a
+                          class="dropdown-item text-success"
+                          *ngIf="politique.polObligationFormation"
+                          href="javascript:void(0);"
+                          ><i class="las la-graduation-cap me-2"></i>Suivre
+                          Formations Associées (7.08)</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-file-contract"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucune politique organisationnelle n'est enregistrée
+                        (8.08).
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

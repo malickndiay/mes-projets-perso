@@ -1,0 +1,134 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Créance</label>
+<select class="form-select form-select-lg" formControlName="appType">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesAvance" [value]="type">{{type}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="appStatut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Détails de la Créance Personnel (7.05)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé Concerné (PER_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="perId"
+[class.is-invalid]="isFieldInvalid('perId')">
+<option [value]="null">Sélectionner l'employé...</option>
+<option *ngFor="let employe of employes" [value]="employe.id">{{employe.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('perId')">
+{{getErrorMessage('perId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'Octroi (APP_DATE_OCTROI) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="appDateOctroi" [class.is-invalid]="isFieldInvalid('appDateOctroi')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appDateOctroi')">
+{{getErrorMessage('appDateOctroi')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Créance (APP_TYPE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="appType"
+[class.is-invalid]="isFieldInvalid('appType')">
+<option *ngFor="let type of typesAvance" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appType')">
+{{getErrorMessage('appType')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Conditions de Remboursement</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Montant Initial Octroyé (APP_MONTANT_INITIAL) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="50000"
+formControlName="appMontantInitial" [class.is-invalid]="isFieldInvalid('appMontantInitial')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appMontantInitial')">
+{{getErrorMessage('appMontantInitial')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nombre d'Échéances (Mois) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="5"
+formControlName="appNbreEcheances" [class.is-invalid]="isFieldInvalid('appNbreEcheances')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appNbreEcheances')">
+{{getErrorMessage('appNbreEcheances')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Montant Mensuel de Retenue (Calculé)</label>
+<input type="number" class="form-control form-control-lg bg-light" formControlName="appMontantMensuel" readonly />
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Suivi Actuel et Comptabilité</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Solde Principal Restant Dû <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="40000"
+formControlName="appSoldeRestant" [class.is-invalid]="isFieldInvalid('appSoldeRestant')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appSoldeRestant')">
+{{getErrorMessage('appSoldeRestant')}}
+</div>
+<small class="text-muted">Mettre à jour ce champ manuellement ou via l'intégration Paie (7.03).</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut Actuel (APP_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="appStatut"
+[class.is-invalid]="isFieldInvalid('appStatut')">
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('appStatut')">
+{{getErrorMessage('appStatut')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Compte GL de Créance (APP_COMPTE_COMPTABLE)</label>
+<input type="text" class="form-control form-control-lg bg-light" formControlName="appCompteComptable" readonly />
+<small class="text-muted">Ex: 462000 Créances sur le Personnel.</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour la Créance' : 'Enregistrer la Créance' }}
+</button>
+</div>
+</form>
+</section>

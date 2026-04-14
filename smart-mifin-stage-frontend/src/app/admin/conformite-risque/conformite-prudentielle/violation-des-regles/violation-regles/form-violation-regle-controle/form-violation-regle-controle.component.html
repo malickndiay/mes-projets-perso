@@ -1,0 +1,119 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Règle Violée (P.32)</label>
+<select class="form-select form-select-lg" formControlName="conIntId">
+<option [value]="null">Toutes les règles</option>
+<option *ngFor="let regle of reglesControle" [value]="regle.id">{{regle.nom}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Gravité</label>
+<select class="form-select form-select-lg" formControlName="vrcGravite">
+<option [value]="null">Toutes</option>
+<option *ngFor="let gravite of gravites" [value]="gravite">{{gravite}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="vrcStatut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-danger border-bottom pb-2">Fiche de Violation N° {{modelData?.id}} (8.05)</h5>
+</div>
+</div>
+
+<!-- Lecture Seule : Détails de la Violation -->
+<div class="row bg-light p-3 mb-4 rounded">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Règle Violée (CON_INT_ID: {{modelData?.conIntId}})</label>
+<input type="text" class="form-control" [value]="getNomRegle(modelData?.conIntId)" readonly />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Date Détection (VRC_DATE_DETECTION)</label>
+<input type="datetime-local" class="form-control" formControlName="vrcDateDetection" readonly />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Module Source</label>
+<input type="text" class="form-control" formControlName="vrcModuleSource" readonly />
+</div>
+<div class="col-12 mb-3">
+<label class="form-label">Description Factuelle de la Non-Conformité (VRC_DESCRIPTION)</label>
+<textarea class="form-control" rows="3" formControlName="vrcDescription" readonly></textarea>
+</div>
+</div>
+
+<!-- Section Remédiation et Suivi -->
+@if (modelData?.vrcStatut !== 'Clôturée' || !isEditMode) {
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-warning border-bottom pb-2">Suivi et Remédiation</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Agent Responsable (VRC_AGENT_RESPONSABLE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="vrcAgentResponsableId"
+[class.is-invalid]="isFieldInvalid('vrcAgentResponsableId')" [disabled]="!isEditMode">
+<option [value]="null">Sélectionner un agent...</option>
+<option *ngFor="let agent of agents" [value]="agent.id">{{agent.nom}} (ID: {{agent.id}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('vrcAgentResponsableId')">
+{{getErrorMessage('vrcAgentResponsableId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Gravité de la Violation (VRC_GRAVITÉ) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="vrcGravite" [disabled]="!isEditMode">
+<option *ngFor="let gravite of gravites" [value]="gravite">{{gravite}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut de la Remédiation (VRC_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="vrcStatut" [disabled]="!isEditMode">
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+<small class="text-muted" *ngIf="form.get('vrcStatut')?.value === 'Clôturée'">Nécessite un rapport de remédiation détaillé.</small>
+</div>
+</div>
+<div class="row">
+<div class="col-12 mb-3">
+<label class="form-label">Rapport / Remarque de Remédiation</label>
+<textarea class="form-control" rows="4" formControlName="remarqueRemediation" placeholder="Décrivez les actions correctrices prises..." [disabled]="!isEditMode"></textarea>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Réf. Plan d'Action (VRC_ACTION_CORRECTRICE_ID)</label>
+<input type="text" class="form-control form-control-lg" formControlName="vrcActionCorrectriceId" placeholder="ACT001" [disabled]="!isEditMode" />
+<small class="text-muted">Référence au plan d'action formel.</small>
+</div>
+</div>
+} @else {
+    <div class="alert alert-success mt-4">
+        Cette violation a été définitivement **CLÔTURÉE** le {{ modelData?.vrcDateDetection | date: 'medium' }}. Le dossier est archivé.
+    </div>
+}
+
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-warning" [disabled]="form.invalid || !isEditMode" (click)="save()">
+{{ modelData?.vrcStatut === 'Clôturée' ? 'Consulter (Lecture Seule)' : 'Enregistrer le Suivi' }}
+</button>
+</div>
+</form>
+</section>

@@ -1,0 +1,118 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Référence Budget (BUD_ID)</label>
+        <select class="form-select form-select-lg" formControlName="budId">
+          <option [value]="null">Tous les budgets</option>
+          <option *ngFor="let budget of budgets" [value]="budget.id">{{budget.nom}} ({{budget.id}})</option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL (PCC_ID)</label>
+        <!-- La recherche se fait sur le PCC_ID lié au BUD_ID, mais on peut le rendre direct si le besoin l'exige -->
+        <input type="number" class="form-control form-control-lg" placeholder="Ex: 621000"
+               formControlName="pccId" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Analyse (Min)</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateAnalyseMin" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Analyse (Max)</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateAnalyseMax" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Seuil Dépassé</label>
+        <select class="form-select form-select-lg" formControlName="seuilDepasse">
+          <option [value]="null">Indifférent</option>
+          <option [value]="true">Oui</option>
+          <option [value]="false">Non</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+<!-- Formulaire d'ajout/modification (Justification) -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Éléments du budget analysé -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Identification de l'Écart</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Analyse</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-5 col-sm-12 mb-3">
+        <label class="form-label">Budget Concerné <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="budId"
+                [class.is-invalid]="isFieldInvalid('budId')" [disabled]="isEditMode">
+          <option [value]="null">Sélectionner un budget...</option>
+          <option *ngFor="let budget of budgets" [value]="budget.id">{{budget.nom}} ({{budget.id}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('budId')">
+          {{getErrorMessage('budId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date d'Analyse <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateAnalyse"
+               [class.is-invalid]="isFieldInvalid('dateAnalyse')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateAnalyse')">
+          {{getErrorMessage('dateAnalyse')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Écart Calculé (R - P) (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" formControlName="ecartCalcule" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Seuil d'Alerte Dépassé</label>
+        <select class="form-select form-select-lg" formControlName="seuilDepasse">
+          <option *ngFor="let option of seuilOptions" [ngValue]="option.code">{{option.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <!-- Justification et Action Correctrice [5] -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Justification et Actions</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 mb-3">
+        <label class="form-label">Justification de l'Écart <small style="color: red;">*</small></label>
+        <textarea class="form-control form-control-lg" rows="4" formControlName="justification"
+                  placeholder="Expliquez en détail les raisons de l'écart budgétaire (texte long)."
+                  [class.is-invalid]="isFieldInvalid('justification')"></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('justification')">
+          {{getErrorMessage('justification')}}
+        </div>
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label">Action Correctrice (Mesures prises ou planifiées)</label>
+        <textarea class="form-control form-control-lg" rows="3" formControlName="actionCorrectrice"
+                  placeholder="Décrivez les mesures prises pour corriger le tir ou éviter la récidive."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour la Justification' : 'Créer l\'Analyse' }}
+      </button>
+    </div>
+  </form>
+</section>

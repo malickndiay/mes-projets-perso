@@ -1,0 +1,119 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Historique des Interrogations BIC (8.11)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Conformité & Risques</a></li>
+<li class="breadcrumb-item active">Rapports de Crédit</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Demandes de rapports de crédit effectuées auprès du Bureau d'Information sur le Crédit</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<!-- L'interrogation est un processus automatique/semi-automatique lié à la demande de crédit -->
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">Réf. Interrogation (BIN_ID)</th>
+<th scope="col" sortable="nomClient" (sort)="onSort($event)">Client & Demande (DCR_ID)</th>
+<th scope="col" sortable="binDateInterrogation" (sort)="onSort($event)">Date de la Requête</th>
+<th scope="col" sortable="binStatutRetour" (sort)="onSort($event)">Statut du Retour</th>
+<th scope="col" class="text-end" sortable="binScoreRecueilli" (sort)="onSort($event)">Score BIC</th>
+<th scope="col" sortable="binAvisConformite" (sort)="onSort($event)">Avis Conformité</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (interrogation of produits$ | async; track interrogation.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{interrogation?.id}}</span>
+</td>
+<td>
+<span class="fw-semibold">{{interrogation?.nomClient}} ({{interrogation?.cliId}})</span>
+<small class="d-block text-muted">DCR ID: {{interrogation?.dcrId}} - {{interrogation?.referenceCredit}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{interrogation.binDateInterrogation | date:'short'}}</span>
+</td>
+<td>
+<span class="fw-bold" [ngClass]="getRetourClass(interrogation.binStatutRetour)">
+{{interrogation?.binStatutRetour}}
+</span>
+</td>
+<td class="text-end">
+<span class="fw-bold">{{interrogation.binScoreRecueilli || 'N/A'}}</span>
+</td>
+<td>
+<span class="badge fs-6" [ngClass]="getAvisClass(interrogation.binAvisConformite)">
+{{interrogation?.binAvisConformite}}
+</span>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="openViewModal(interrogation)" title="Voir Rapport">
+<i class="las la-file-pdf me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-info" *ngIf="interrogation.binFichierRapport !== 'N/A'" href="javascript:void(0);"><i class="las la-download me-2"></i>Télécharger Rapport (BIN_FICHIER_RAPPORT)</a>
+<a class="dropdown-item text-warning" *ngIf="interrogation.binStatutRetour === 'Erreur Technique'" href="javascript:void(0);"><i class="las la-sync me-2"></i>Relancer Interrogation</a>
+<a class="dropdown-item text-danger" *ngIf="interrogation.binAvisConformite === 'Incident Négatif'" href="javascript:void(0);"><i class="las la-gavel me-2"></i>Analyser Impact sur Décision Crédit (3.04)</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="7">
+<div class="text-center py-5">
+<i class="las la-credit-card" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucune interrogation BIC enregistrée récemment.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

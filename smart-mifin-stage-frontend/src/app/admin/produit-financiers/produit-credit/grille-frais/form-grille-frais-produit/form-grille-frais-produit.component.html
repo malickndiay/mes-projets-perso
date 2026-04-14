@@ -1,0 +1,129 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Produit Financier (PRD_ID)</label>
+<select class="form-select form-select-lg" formControlName="prdId">
+<option [value]="null">Tous les produits</option>
+<option *ngFor="let produit of produits" [value]="produit.id">{{produit.nom}} ({{produit.code}})</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Frais (TFC_ID)</label>
+<select class="form-select form-select-lg" formControlName="tfcId">
+<option [value]="null">Tous les types de frais</option>
+<option *ngFor="let frais of typesFrais" [value]="frais.id">{{frais.nom}} ({{frais.id}})</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'entrée en vigueur (Min)</label>
+<input type="date" class="form-control form-control-lg" formControlName="dateEntreeEnVigueur" />
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Mappage Produit - Frais</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Produit Financier <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="prdId"
+[class.is-invalid]="isFieldInvalid('prdId')">
+<option [value]="null">Sélectionner un produit</option>
+<option *ngFor="let produit of produits" [value]="produit.id">{{produit.nom}} ({{produit.code}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('prdId')">
+{{getErrorMessage('prdId')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Type de Frais <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="tfcId"
+[class.is-invalid]="isFieldInvalid('tfcId')">
+<option [value]="null">Sélectionner un type de frais</option>
+<option *ngFor="let frais of typesFrais" [value]="frais.id">{{frais.nom}} (Base: {{frais.baseCalcul}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('tfcId')">
+{{getErrorMessage('tfcId')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Règles Tarifaires</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Montant Fixe (FCFA) <small style="color: red;" *ngIf="selectedFraisBaseCalcul === 'Montant fixe'">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="0"
+formControlName="montantFixe" [class.is-invalid]="isFieldInvalid('montantFixe')"
+[readonly]="selectedFraisBaseCalcul !== 'Montant fixe'" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('montantFixe')">
+{{getErrorMessage('montantFixe')}}
+</div>
+<small class="text-muted" *ngIf="selectedFraisBaseCalcul !== 'Montant fixe'">Non applicable si base = pourcentage.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Pourcentage (%) <small style="color: red;" *ngIf="selectedFraisBaseCalcul?.startsWith('Pourcentage')">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="5.0" step="0.01"
+formControlName="pourcentage" [class.is-invalid]="isFieldInvalid('pourcentage')"
+[readonly]="!selectedFraisBaseCalcul?.startsWith('Pourcentage')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('pourcentage')">
+{{getErrorMessage('pourcentage')}}
+</div>
+<small class="text-muted" *ngIf="!selectedFraisBaseCalcul?.startsWith('Pourcentage')">Non applicable si base = montant fixe.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'entrée en Vigueur <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="dateEntreeEnVigueur" [class.is-invalid]="isFieldInvalid('dateEntreeEnVigueur')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('dateEntreeEnVigueur')">
+{{getErrorMessage('dateEntreeEnVigueur')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Plafonds</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Plancher Minimum Appliqué (FCFA)</label>
+<input type="number" class="form-control form-control-lg" placeholder="0"
+formControlName="minimumApplique" [class.is-invalid]="isFieldInvalid('minimumApplique')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('minimumApplique')">
+{{getErrorMessage('minimumApplique')}}
+</div>
+<small class="text-muted">Le montant du frais ne peut être inférieur à ce plancher.</small>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Plafond Maximum Appliqué (FCFA)</label>
+<input type="number" class="form-control form-control-lg" placeholder="Laisser vide si illimité"
+formControlName="maximumApplique" [class.is-invalid]="isFieldInvalid('maximumApplique')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('maximumApplique')">
+{{getErrorMessage('maximumApplique')}}
+</div>
+<small class="text-muted">Le montant du frais ne peut dépasser ce plafond.</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+</button>
+</div>
+</form>
+</section>

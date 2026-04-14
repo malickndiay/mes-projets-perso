@@ -1,0 +1,168 @@
+<!-- Formulaire de recherche [4-10] -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Scoring (SCR_ID)</label>
+        <input type="text" class="form-control form-control-lg" placeholder="S001" formControlName="id" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Demande (DCR_ID)</label>
+        <select class="form-select form-select-lg" formControlName="dcrId">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.id}} - {{demande.clientNom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Modèle Utilisé</label>
+        <select class="form-select form-select-lg" formControlName="modeleUtilise">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let modele of modelesScoring" [value]="modele">{{modele}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Catégorie Risque</label>
+        <select class="form-select form-select-lg" formControlName="categorieRisque">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let cat of categoriesRisque" [value]="cat">{{cat}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Note Finale Min</label>
+        <input type="number" class="form-control form-control-lg" placeholder="600" formControlName="noteFinaleMin" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Note Finale Max</label>
+        <input type="number" class="form-control form-control-lg" placeholder="800" formControlName="noteFinaleMax" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Probabilité Défaut Max (PD)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="0.15" step="0.01" formControlName="probabiliteDefautMax" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Action Recommandée</label>
+        <select class="form-select form-select-lg" formControlName="actionRecommandee">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let action of actionsRecommandees" [value]="action">{{action}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification [10-23] -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations d'identification -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Identification du Scoring</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Scoring (SCR_ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Demande de Crédit (DCR_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="dcrId"
+                [class.is-invalid]="isFieldInvalid('dcrId')">
+          <option [value]="null">Sélectionner la demande...</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.id}} - {{demande.clientNom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dcrId')">
+          {{getErrorMessage('dcrId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Modèle Utilisé <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="modeleUtilise"
+                [class.is-invalid]="isFieldInvalid('modeleUtilise')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let modele of modelesScoring" [value]="modele">{{modele}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('modeleUtilise')">
+          {{getErrorMessage('modeleUtilise')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Calcul (SCR_DATE_CALCUL) <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateCalcul"
+               [class.is-invalid]="isFieldInvalid('dateCalcul')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateCalcul')">
+          {{getErrorMessage('dateCalcul')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Résultats du Scoring -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Résultats et Risques</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Note Finale (0 à 1000) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg fw-bold" placeholder="750"
+               formControlName="noteFinale" [class.is-invalid]="isFieldInvalid('noteFinale')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('noteFinale')">
+          {{getErrorMessage('noteFinale')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Probabilité de Défaut (PD) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="0.05" step="0.01"
+               formControlName="probabiliteDefaut" [class.is-invalid]="isFieldInvalid('probabiliteDefaut')" />
+        <small class="text-muted">Valeur décimale (ex: 0.05 = 5%)</small>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('probabiliteDefaut')">
+          {{getErrorMessage('probabiliteDefaut')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Catégorie de Risque <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg fw-bold" formControlName="categorieRisque"
+                [class.is-invalid]="isFieldInvalid('categorieRisque')">
+          <option *ngFor="let cat of categoriesRisque" [value]="cat">{{cat}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('categorieRisque')">
+          {{getErrorMessage('categorieRisque')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Action Recommandée <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="actionRecommandee"
+                [class.is-invalid]="isFieldInvalid('actionRecommandee')">
+          <option [value]="null">Sélectionner l'action...</option>
+          <option *ngFor="let action of actionsRecommandees" [value]="action">{{action}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('actionRecommandee')">
+          {{getErrorMessage('actionRecommandee')}}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-12 col-sm-12">
+        <label class="form-label">Facteurs Impactants (SCR_RAISONS_DU_SCORE)</label>
+        <textarea class="form-control form-control-lg" rows="3" formControlName="raisonsDuScore"
+                  placeholder="Détailler les 3 facteurs qui ont le plus influencé le score (positif et négatif)."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour le Scoring' : 'Enregistrer le Scoring' }}
+      </button>
+    </div>
+  </form>
+</section>

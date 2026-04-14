@@ -1,0 +1,216 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Compte Float (PCO_ID)</label>
+        <select class="form-select form-select-lg" formControlName="pcoId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesFloat" [value]="compte.id">
+            {{ compte.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsRapprochement" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Rapprochement</label>
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="dateRapprochement"
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Rapport de Réconciliation (4.07)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Compte Float (PCO_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          [value]="modelData?.nomCompteFloat"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date du Rapprochement</label>
+        <input
+          type="date"
+          class="form-control form-control-lg bg-light"
+          formControlName="dateRapprochement"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Réf. Fichier Opérateur (RMM_FICHIER_OPÉRATEUR)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          formControlName="fichierOperateurRef"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Analyse par Transaction</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Transactions SMARTMIFIN (RMM_NOMBRE_TRX_SYSTÈME)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="nbTrxSysteme"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Transactions Opérateur (RMM_NOMBRE_TRX_OPÉRATEUR)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="nbTrxOperateur"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Écart Nombre de Transactions</label>
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          [value]="modelData?.nbTrxOperateur - modelData?.nbTrxSysteme"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Analyse par Montant (Cash-in)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Cash-in Système (RMM_MONTANT_CASHIN_SYSTÈME)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="montantCashinSysteme"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Cash-in Opérateur (RMM_MONTANT_CASHIN_OPÉRATEUR)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="montantCashinOperateur"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">ÉCART FINAL (RMM_ECART_FINAL)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg fw-bold"
+          formControlName="ecartFinal"
+          [ngClass]="{ 'bg-danger-subtle': modelData?.ecartFinal !== 0 }"
+          readonly
+        />
+        <small class="text-muted">Cet écart doit idéalement être zéro.</small>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Validation Opérationnelle
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut du Rapprochement <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="statut"
+          [class.is-invalid]="isFieldInvalid('statut')"
+        >
+          <option *ngFor="let statut of statutsRapprochement" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+          {{ getErrorMessage('statut') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date de Validation (RMM_DATE_VALIDATION)</label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="dateValidation"
+        />
+        <small class="text-muted"
+          >L'horodatage de la validation formelle de l'opération.</small
+        >
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        Valider / Mettre à jour le Statut
+      </button>
+    </div>
+  </form>
+</section>

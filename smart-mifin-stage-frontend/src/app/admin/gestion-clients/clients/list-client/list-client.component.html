@@ -1,0 +1,154 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Gestion des Clients</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item active">Liste des Clients</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Tous les clients</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-info btn-sm" title="Importer">
+                <i class="las la-file-upload"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddClientModal('lg')">
+                <i class="las la-plus me-1"></i> Nouveau Client
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+
+        <!-- Tableau des clients -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="type" (sort)="onSort($event)">Type</th>
+              <th scope="col" sortable="nom" (sort)="onSort($event)">Nom complet</th>
+              <th scope="col" sortable="telephone" (sort)="onSort($event)">Téléphone</th>
+              <th scope="col" sortable="email" (sort)="onSort($event)">Email</th>
+              <th scope="col" sortable="segment" (sort)="onSort($event)">Segment</th>
+              <th scope="col" sortable="agence" (sort)="onSort($event)">Agence</th>
+              <th scope="col" sortable="statutKYC" (sort)="onSort($event)">Statut KYC</th>
+              <th scope="col" sortable="statut" (sort)="onSort($event)">Statut</th>
+              <th scope="col" class="text-end" sortable="soldeEpargne" (sort)="onSort($event)">Solde épargne</th>
+              <th scope="col" class="text-end" sortable="creditEnCours" (sort)="onSort($event)">Crédit en cours</th>
+              <th scope="col" sortable="dateCreation" (sort)="onSort($event)">Date création</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (client of clients$ | async; track client.id) {
+                <tr>
+                  <td>
+                    <span class="badge" [ngClass]="client?.type === 'PHYSIQUE' ? 'bg-info' : 'bg-warning'">
+                      {{client?.type === 'PHYSIQUE' ? 'Physique' : 'Morale'}}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{client?.nom}}</span>
+                      <small class="text-muted" *ngIf="client?.prenom">{{client?.prenom}}</small>
+                    </div>
+                  </td>
+                  <td>{{client?.telephone}}</td>
+                  <td>
+                    <span *ngIf="client?.email">{{client?.email}}</span>
+                    <span class="text-muted" *ngIf="!client?.email">-</span>
+                  </td>
+                  <td><small>{{client?.segment}}</small></td>
+                  <td><small>{{client?.agence}}</small></td>
+                  <td>
+                    <span class="badge" [ngClass]="getKYCBadgeClass(client.statutKYC)">
+                      {{client?.statutKYC}}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatutBadgeClass(client.statut)">
+                      {{client?.statut}}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <span *ngIf="client.soldeEpargne">{{client.soldeEpargne | number}} FCFA</span>
+                    <span class="text-muted" *ngIf="!client?.soldeEpargne">-</span>
+                  </td>
+                  <td class="text-end">
+                    <span *ngIf="client.creditEnCours" class="text-danger fw-semibold">
+                      {{client?.creditEnCours | number}} FCFA
+                    </span>
+                    <span class="text-muted" *ngIf="!client.creditEnCours">-</span>
+                  </td>
+                  <td>{{client?.dateCreation | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Comptes">
+                        <i class="las la-credit-card text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Crédits">
+                        <i class="las la-money-bill text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Documents KYC">
+                        <i class="las la-file-alt text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewClient(client)" href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir détails</a>
+                        <a *ngIf="client.statut === 'Actif'" class="dropdown-item text-warning" href="javascript:void(0);"><i class="las la-pause-circle me-2"></i>Suspendre</a>
+                        <a *ngIf="client.statut === 'Suspendu'" class="dropdown-item text-success" href="javascript:void(0);"><i class="las la-play-circle me-2"></i>Réactiver</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditClientModal(client)" href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" (click)="deleteClient(client)" href="javascript:void(0);"><i class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="12">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucun client trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

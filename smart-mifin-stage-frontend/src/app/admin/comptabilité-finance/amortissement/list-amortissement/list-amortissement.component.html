@@ -1,0 +1,140 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Historique des Dotations aux Amortissements</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Historique Amortissements</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Dotations Enregistrées</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddAmortModal('lg')"
+                title="Enregistrer une dotation manuelle">
+                <i class="las la-plus me-1"></i> Dotation Manuelle
+              </button>
+              <button
+                type="button"
+                class="btn btn-success btn-sm"
+                title="Lancer le calcul des dotations du mois">
+                <i class="las la-calculator me-1"></i> Lancer Calcul
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des Amortissements -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID Dotation</th>
+              <th scope="col" sortable="immobilisationNom" (sort)="onSort($event)">Immobilisation (IMM_ID)</th>
+              <th scope="col" sortable="dateComptable" (sort)="onSort($event)">Date Comptable</th>
+              <th scope="col" class="text-end" sortable="montantDotation" (sort)="onSort($event)">Montant Dotation</th>
+              <th scope="col" sortable="type" (sort)="onSort($event)">Type Amortissement</th>
+              <th scope="col" sortable="pccDotation" (sort)="onSort($event)">Cpte Charge (GL)</th>
+              <th scope="col" sortable="ecritureComptaId" (sort)="onSort($event)">Réf. Écriture Comptable</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (amort of amortissements$ | async; track amort.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{amort?.id}}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{amort?.immobilisationNom}}</span>
+                      <small class="text-muted">{{amort?.immobilisationId}}</small>
+                    </div>
+                  </td>
+                  <td>{{amort?.dateComptable | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end">
+<span class="fw-semibold text-success">
+{{amort?.montantDotation | number:'1.2-2'}} FCFA
+</span>
+                  </td>
+                  <td>
+<span class="badge" [ngClass]="getDotationTypeClass(amort.type)">
+{{amort?.type}}
+</span>
+                  </td>
+                  <td>{{amort?.pccDotation}}</td>
+                  <td><span class="text-info">{{amort?.ecritureComptaId}}</span></td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Voir l'écriture comptable">
+                        <i class="las la-book-open text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);"
+                         role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewAmortissement(amort)"
+                           href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditAmortModal(amort)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i class="las la-
+trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune dotation d'amortissement trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

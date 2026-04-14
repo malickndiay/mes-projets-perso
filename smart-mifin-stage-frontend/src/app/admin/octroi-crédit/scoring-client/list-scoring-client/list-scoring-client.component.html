@@ -1,0 +1,131 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Scoring Client (Risque de Crédit)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Crédits</a></li>
+            <li class="breadcrumb-item active">Scoring</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal [29-43] -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Résultats de Scoring de Crédit</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddScoringModal('xl')">
+                <i class="las la-plus me-1"></i> Nouveau Scoring
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des Scorings -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID</th>
+              <th scope="col" sortable="dcrId" (sort)="onSort($event)">Demande (DCR_ID)</th>
+              <th scope="col" sortable="modeleUtilise" (sort)="onSort($event)">Modèle</th>
+              <th scope="col" class="text-end" sortable="noteFinale" (sort)="onSort($event)">Note Finale</th>
+              <th scope="col" class="text-end" sortable="probabiliteDefaut" (sort)="onSort($event)">PD (%)</th>
+              <th scope="col" sortable="categorieRisque" (sort)="onSort($event)">Catégorie Risque</th>
+              <th scope="col" sortable="actionRecommandee" (sort)="onSort($event)">Action Recommandée</th>
+              <th scope="col" sortable="dateCalcul" (sort)="onSort($event)">Date Calcul</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (scoring of scorings$ | async; track scoring.id) {
+                <tr>
+                  <td><span class="fw-semibold text-primary">{{scoring?.id}}</span></td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{scoring?.dcrId}}</span>
+                      <small class="text-muted">{{scoring?.clientNom}}</small>
+                    </div>
+                  </td>
+                  <td><small>{{scoring?.modeleUtilise}}</small></td>
+                  <td class="text-end">
+                    <span class="fw-bold">{{scoring?.noteFinale | number}}</span>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold">{{scoring?.probabiliteDefaut | percent: '1.2-2'}}</span>
+                  </td>
+                  <td>
+                  <span class="badge" [ngClass]="getCategoryBadgeClass(scoring.categorieRisque)">
+                    {{scoring?.categorieRisque}}
+                  </span>
+                  </td>
+                  <td>
+                    {{scoring?.actionRecommandee}}
+                  </td>
+                  <td>{{scoring?.dateCalcul | date:'dd/MM/yyyy HH:mm'}}</td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <!-- Actions rapides : Références aux autres étapes d'instruction -->
+                      <a href="javascript:void(0);" class="me-2" title="Évaluation Financière (3.02)">
+                        <i class="las la-calculator text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Avis Conformité Risque (3.05)">
+                        <i class="las la-balance-scale-right text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Décision Comité (3.04)">
+                        <i class="las la-project-diagram text-primary fs-20"></i>
+                      </a>
+
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewScoring(scoring)" href="javascript:void(0);"><i
+                          class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditScoringModal(scoring)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucun résultat de scoring trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) [43] -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

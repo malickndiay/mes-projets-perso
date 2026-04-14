@@ -1,0 +1,178 @@
+<!-- form-echeancier-remboursement.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier l\'Échéance' : 'Nouvelle Échéance' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique de l'échéance (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de l'échéance</label>
+                <input type="text" class="form-control" formControlName="EchId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Crédit associé -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Crédit associé <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CreId"
+                        [class.is-invalid]="isFieldInvalid('CreId')">
+                    <option value="">Sélectionner un crédit</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="CRE001">Crédit 001</option>
+                    <option value="CRE002">Crédit 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CreId')">
+                    {{getErrorMessage('CreId')}}
+                </div>
+            </div>
+
+            <!-- Numéro de l'échéance -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Numéro de l'échéance <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="EchNumero"
+                       min="1" placeholder="1"
+                       [class.is-invalid]="isFieldInvalid('EchNumero')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchNumero')">
+                    {{getErrorMessage('EchNumero')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date prévue de paiement -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date prévue de paiement <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="EchDatePrevue"
+                       [class.is-invalid]="isFieldInvalid('EchDatePrevue')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchDatePrevue')">
+                    {{getErrorMessage('EchDatePrevue')}}
+                </div>
+            </div>
+
+            <!-- Statut de l'échéance -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut de l'échéance <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="EchStatut"
+                        [class.is-invalid]="isFieldInvalid('EchStatut')">
+                    <option value="">Sélectionner un statut</option>
+                    <option value="A_VENIR">À venir</option>
+                    <option value="PAYEE">Payée</option>
+                    <option value="PARTIELLEMENT_PAYEE">Partiellement payée</option>
+                    <option value="EN_RETARD">En retard</option>
+                    <option value="ANNULLEE">Annulée</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchStatut')">
+                    {{getErrorMessage('EchStatut')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Part capital -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Part capital <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="EchMontantCapital"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchMontantCapital')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchMontantCapital')">
+                    {{getErrorMessage('EchMontantCapital')}}
+                </div>
+            </div>
+
+            <!-- Part intérêts -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Part intérêts <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="EchMontantInterets"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchMontantInterets')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchMontantInterets')">
+                    {{getErrorMessage('EchMontantInterets')}}
+                </div>
+            </div>
+
+            <!-- Part frais -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Part frais</label>
+                <input type="number" class="form-control" formControlName="EchMontantFrais"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchMontantFrais')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchMontantFrais')">
+                    {{getErrorMessage('EchMontantFrais')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Montant total dû -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Montant total dû <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="EchMontantTotal"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchMontantTotal')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchMontantTotal')">
+                    {{getErrorMessage('EchMontantTotal')}}
+                </div>
+            </div>
+
+            <!-- Montant payé -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Montant payé</label>
+                <input type="number" class="form-control" formControlName="EchMontantPaye"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchMontantPaye')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchMontantPaye')">
+                    {{getErrorMessage('EchMontantPaye')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date de paiement effectif -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de paiement effectif</label>
+                <input type="date" class="form-control" formControlName="EchDatePaiementEffectif"
+                       [class.is-invalid]="isFieldInvalid('EchDatePaiementEffectif')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchDatePaiementEffectif')">
+                    {{getErrorMessage('EchDatePaiementEffectif')}}
+                </div>
+            </div>
+
+            <!-- Pénalités appliquées -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Pénalités appliquées</label>
+                <input type="number" class="form-control" formControlName="EchPenalites"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('EchPenalites')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchPenalites')">
+                    {{getErrorMessage('EchPenalites')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Piste d'audit -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Piste d'audit</label>
+                <textarea class="form-control" formControlName="EchPisteAudit"
+                          rows="3" placeholder="Informations d'audit..."
+                          [class.is-invalid]="isFieldInvalid('EchPisteAudit')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('EchPisteAudit')">
+                    {{getErrorMessage('EchPisteAudit')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

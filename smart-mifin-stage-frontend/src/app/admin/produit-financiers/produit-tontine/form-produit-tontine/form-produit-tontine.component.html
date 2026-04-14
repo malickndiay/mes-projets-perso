@@ -1,0 +1,171 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">ID Produit</label>
+<input type="text" class="form-control form-control-lg" placeholder="ID Produit" formControlName="id" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Code Produit</label>
+<input type="text" class="form-control form-control-lg" placeholder="Code Produit" formControlName="codeProduit" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nom Produit</label>
+<input type="text" class="form-control form-control-lg" placeholder="Nom commercial" formControlName="nomProduit" />
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="statut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statutsProduit" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Tontine</label>
+<select class="form-select form-select-lg" formControlName="typeTontine">
+<option [value]="null">Toutes</option>
+<option *ngFor="let type of typesTontine" [value]="type">{{type}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Identification et Généralités</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+<label class="form-label">ID Produit</label>
+<input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Code Produit <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="TONT-HEBDO"
+formControlName="codeProduit" [class.is-invalid]="isFieldInvalid('codeProduit')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('codeProduit')">
+{{getErrorMessage('codeProduit')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Nom Commercial <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Tontine Hebdomadaire Rotative"
+formControlName="nomProduit" [class.is-invalid]="isFieldInvalid('nomProduit')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nomProduit')">
+{{getErrorMessage('nomProduit')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Statut <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="statut"
+[class.is-invalid]="isFieldInvalid('statut')">
+<option *ngFor="let statut of statutsProduit" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+{{getErrorMessage('statut')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Règles de Collecte</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Type de Tontine <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="typeTontine"
+[class.is-invalid]="isFieldInvalid('typeTontine')">
+<option *ngFor="let type of typesTontine" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('typeTontine')">
+{{getErrorMessage('typeTontine')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Fréquence de Cotisation <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="frequenceCotisation"
+[class.is-invalid]="isFieldInvalid('frequenceCotisation')">
+<option *ngFor="let freq of frequences" [value]="freq">{{freq}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('frequenceCotisation')">
+{{getErrorMessage('frequenceCotisation')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Montant de Cotisation (FCFA) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="5000"
+formControlName="montantCotisation" [class.is-invalid]="isFieldInvalid('montantCotisation')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('montantCotisation')">
+{{getErrorMessage('montantCotisation')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Nb Max Membres <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="20"
+formControlName="nombreMaxMembres" [class.is-invalid]="isFieldInvalid('nombreMaxMembres')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nombreMaxMembres')">
+{{getErrorMessage('nombreMaxMembres')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Nombre Total de Tours <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="20"
+formControlName="nombreTours" [class.is-invalid]="isFieldInvalid('nombreTours')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nombreTours')">
+{{getErrorMessage('nombreTours')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Frais de Gestion <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="fraisGestionID"
+[class.is-invalid]="isFieldInvalid('fraisGestionID')">
+<option *ngFor="let frais of fraisGestion" [value]="frais.id">{{frais.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('fraisGestionID')">
+{{getErrorMessage('fraisGestionID')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Gestion du Groupe et Logistique</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Réunion Obligatoire (Physique)</label>
+<select class="form-select form-select-lg" formControlName="reunionObligatoire">
+<option [value]="false">NON</option>
+<option [value]="true">OUI</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Gestion des Tours par le Système</label>
+<select class="form-select form-select-lg" formControlName="gestionTours">
+<option [value]="false">NON (Géré par le Groupe)</option>
+<option [value]="true">OUI (Rotatif/Planifié)</option>
+</select>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+</button>
+</div>
+</form>
+</section>

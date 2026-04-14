@@ -1,0 +1,134 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Liste des Demandes de Crédit</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Crédits</a></li>
+            <li class="breadcrumb-item active">Demandes</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal (basé sur agent.pdf [22]) -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Toutes les demandes (DCR_ID)</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-info btn-sm" title="Importer">
+                <i class="las la-file-upload"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddDemandeCreditModal('xl')">
+                <i class="las la-plus me-1"></i> Nouvelle Demande
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des demandes (basé sur agent.pdf [23]) -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID</th>
+              <th scope="col" sortable="clientNom" (sort)="onSort($event)">Client</th>
+              <th scope="col" sortable="produitNom" (sort)="onSort($event)">Produit</th>
+              <th scope="col" class="text-end" sortable="montantDemande" (sort)="onSort($event)">Montant</th>
+              <th scope="col" sortable="dureeMois" (sort)="onSort($event)">Durée (Mois)</th>
+              <th scope="col" sortable="periodiciteNom" (sort)="onSort($event)">Périodicité</th>
+              <th scope="col" sortable="agentInstructeurNom" (sort)="onSort($event)">Agent Instructeur</th>
+              <th scope="col" sortable="dateSoumission" (sort)="onSort($event)">Soumission</th>
+              <th scope="col" sortable="statutFinalNom" (sort)="onSort($event)">Statut Final</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (demande of demandes$ | async; track demande.id) {
+                <tr>
+                  <td><span class="fw-semibold text-primary">{{demande?.id}}</span></td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{demande?.clientNom}}</span>
+                      <small class="text-muted">{{demande?.clientId}}</small>
+                    </div>
+                  </td>
+                  <td><small>{{demande?.produitNom}}</small></td>
+                  <td class="text-end">
+                    <span class="fw-semibold">{{demande?.montantDemande | number}} FCFA</span>
+                  </td>
+                  <td>{{demande?.dureeMois}}</td>
+                  <td>{{demande?.periodiciteNom}}</td>
+                  <td>{{demande?.agentInstructeurNom}}</td>
+                  <td>{{demande?.dateSoumission | date:'dd/MM/yyyy'}}</td>
+                  <td>
+                  <span class="badge" [ngClass]="getStatutBadgeClass(demande.statutFinalNom)">
+                    {{demande?.statutFinalNom}}
+                  </span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <!-- Actions rapides, imitant les icônes de ListClientComponent [24] -->
+                      <a href="javascript:void(0);" class="me-2" title="Garanties " (click)="suivieGarantie(demande.id)">
+                        <i class="las la-hand-holding-usd text-primary fs-20"></i>
+                      </a>
+
+                      <a href="javascript:void(0);" class="me-2" title="Évaluation Financière (3.02)" (click)="suivieGarantie1(demande.id)">
+                        <i class="las la-calculator text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Workflow d'Approbation (3.04)">
+                        <i class="las la-project-diagram text-primary fs-20"></i>
+                      </a>
+
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewDemande(demande)" href="javascript:void(0);"><i
+                          class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditDemandeCreditModal(demande)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <!-- Supprimer n'est pas conditionnel comme Suspendre dans ListClient [25] -->
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="10">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune demande de crédit trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,168 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Immobilisation</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID"
+               formControlName="id" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Désignation</label>
+        <input type="text" class="form-control form-control-lg" placeholder="Nom de l'actif"
+               formControlName="nom" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsImmo" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Agence de localisation</label>
+        <select class="form-select form-select-lg" formControlName="agence">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let agence of agences" [value]="agence">{{agence}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date d'Acquisition (Min)</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateAcquisitionMin" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Coût d'Acquisition (Max)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Max (FCFA)"
+               formControlName="coutAcquisitionMax" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de base de l'actif -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations de l'Actif</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Immobilisation</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Désignation de l'Actif <small style="color: red;">*</small></label>
+        <input type="text" class="form-control form-control-lg" placeholder="Ex: Ordinateur portable A001"
+               formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+          {{getErrorMessage('nom')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date d'Acquisition <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateAcquisition"
+               [class.is-invalid]="isFieldInvalid('dateAcquisition')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateAcquisition')">
+          {{getErrorMessage('dateAcquisition')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Coût d'Acquisition (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="Coût hors taxes"
+               formControlName="coutAcquisition" [class.is-invalid]="isFieldInvalid('coutAcquisition')" min="1" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('coutAcquisition')">
+          {{getErrorMessage('coutAcquisition')}}
+        </div>
+      </div>
+    </div>
+    <!-- Amortissement et Statut -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Amortissement et Statut</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Durée d'utilité (Années) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="5"
+               formControlName="dureeUtilite" [class.is-invalid]="isFieldInvalid('dureeUtilite')" min="1" max="20" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dureeUtilite')">
+          {{getErrorMessage('dureeUtilite')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Taux Amortissement (%) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="20.0"
+               formControlName="tauxAmortissement" [class.is-invalid]="isFieldInvalid('tauxAmortissement')" min="0.1" max="100" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('tauxAmortissement')">
+          {{getErrorMessage('tauxAmortissement')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Valeur Résiduelle (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="0"
+               formControlName="valeurResiduelle" min="0" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Amortissement Cumulé (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" formControlName="amortissementCumule" readonly />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut de l'Actif <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="statut"
+                [class.is-invalid]="isFieldInvalid('statut')">
+          <option *ngFor="let statut of statutsImmo" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+          {{getErrorMessage('statut')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agence de Localisation <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="agence"
+                [class.is-invalid]="isFieldInvalid('agence')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let agence of agences" [value]="agence">{{agence}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('agence')">
+          {{getErrorMessage('agence')}}
+        </div>
+      </div>
+    </div>
+    <!-- Cession (si applicable) -->
+    <div class="row mb-4 mt-4" *ngIf="form.get('statut')?.value === 'Cédé'">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations de Cession</h5>
+      </div>
+    </div>
+    <div class="row" *ngIf="form.get('statut')?.value === 'Cédé'">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Cession</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateCession" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Prix de Vente (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="0"
+               formControlName="prixVente" min="0" />
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

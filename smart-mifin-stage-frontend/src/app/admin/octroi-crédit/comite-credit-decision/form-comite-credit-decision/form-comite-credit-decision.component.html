@@ -1,0 +1,181 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Décision</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID Décision (CCD_ID)"
+               formControlName="ccdId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Demande</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID Demande (DCR_ID)"
+               formControlName="dcrId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Type de Décision</label>
+        <select class="form-select form-select-lg" formControlName="typeDecision">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let type of typesDecision" [value]="type.code">{{type.libelle}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Niveau d'Appro.</label>
+        <select class="form-select form-select-lg" formControlName="nivId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let niveau of niveauxApprobation" [value]="niveau.id">{{niveau.nom}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Agent Décisionnaire</label>
+        <select class="form-select form-select-lg" formControlName="utilisateurId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let user of utilisateurs" [value]="user.id">{{user.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Autorisé Min</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Min"
+               formControlName="montantAutorise" min="0" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de la Décision -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations de la Décision</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Décision (CCD_ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="ccdId" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Demande de Crédit (DCR_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="dcrId"
+                [class.is-invalid]="isFieldInvalid('dcrId')">
+          <option [value]="null">Sélectionner Demande...</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dcrId')">
+          {{getErrorMessage('dcrId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Niveau d'Appro. (NIV_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="nivId"
+                [class.is-invalid]="isFieldInvalid('nivId')">
+          <option [value]="null">Sélectionner Niveau...</option>
+          <option *ngFor="let niveau of niveauxApprobation" [value]="niveau.id">{{niveau.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nivId')">
+          {{getErrorMessage('nivId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agent Décisionnaire <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="utilisateurId"
+                [class.is-invalid]="isFieldInvalid('utilisateurId')">
+          <option [value]="null">Sélectionner Agent...</option>
+          <option *ngFor="let user of utilisateurs" [value]="user.id">{{user.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('utilisateurId')">
+          {{getErrorMessage('utilisateurId')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Décision et Montant -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Détails de l'Action</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Décision <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="typeDecision"
+                [class.is-invalid]="isFieldInvalid('typeDecision')">
+          <option *ngFor="let type of typesDecision" [value]="type.code">{{type.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('typeDecision')">
+          {{getErrorMessage('typeDecision')}}
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de la Décision <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateDecision"
+               [class.is-invalid]="isFieldInvalid('dateDecision')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateDecision')">
+          {{getErrorMessage('dateDecision')}}
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-12 mb-3"
+           *ngIf="form.get('typeDecision')?.value === 'Validation' || form.get('typeDecision')?.value === 'Escalade'">
+        <label class="form-label">Montant Autorisé (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant final approuvé"
+               formControlName="montantAutorise" min="0" [class.is-invalid]="isFieldInvalid('montantAutorise')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantAutorise')">
+          {{getErrorMessage('montantAutorise')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label">Motif / Justification
+          <small style="color: red;"
+                 *ngIf="form.get('typeDecision')?.value === 'Rejet'">*</small></label>
+        <textarea class="form-control form-control-lg" formControlName="motifDecision" rows="3"
+                  placeholder="Justification de la décision prise (obligatoire pour Rejet)"
+                  [class.is-invalid]="isFieldInvalid('motifDecision')"></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('motifDecision')">
+          {{getErrorMessage('motifDecision')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Conformité et Pièces -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Conformité</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <div class="form-check form-switch form-switch-success">
+          <input class="form-check-input" type="checkbox" formControlName="verificationConflit" />
+          <label class="form-check-label">Vérification de l'absence de conflit d'intérêts effectuée</label>
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Référence PV / Document Justificatif (CCD_PIECE_JUSTIFICATIVE)</label>
+        <input type="text" class="form-control form-control-lg"
+               placeholder="Ex: PV Comité 2024/06/25" formControlName="pieceJustificative" />
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

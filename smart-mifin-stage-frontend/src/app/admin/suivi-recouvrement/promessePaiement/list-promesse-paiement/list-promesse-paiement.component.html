@@ -1,0 +1,127 @@
+<!-- list-promesse-paiement.component.html -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Gestion des Promesses de Paiement</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Recouvrement</a></li>
+                        <li class="breadcrumb-item active">Promesses de Paiement</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Toutes les promesses de paiement</h4>
+                        <p class="text-muted mb-0">Enregistrement des engagements de paiement pris par le client lors d'actions de recouvrement</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    (click)="exportToExcel()"
+                                    title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="openAddPromesseModal()">
+                                <i class="las la-plus me-1"></i> Nouvelle Promesse
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">Compte</th>
+                            <th scope="col">Date Engagement</th>
+                            <th scope="col">Date Prévue</th>
+                            <th scope="col">Montant Promis</th>
+                            <th scope="col">Montant Effectif</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Agent</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (promesse of promesseList; track promesse.PpaId) {
+                        <tr [class.table-warning]="isPromesseEnRetard(promesse)">
+                            <td>{{promesse.CptId}}</td>
+                            <td>{{promesse.PpaDateEngagement | date:'dd/MM/yyyy HH:mm'}}</td>
+                            <td>
+                                <span [class.text-danger]="isPromesseEnRetard(promesse)" [class.fw-bold]="isPromesseEnRetard(promesse)">
+                        {{promesse.PpaDatePrevue | date:'dd/MM/yyyy'}}
+                        </span>
+                    </td>
+                    <td class="fw-bold">{{promesse.PpaMontantPromis | currency:'EUR'}}</td>
+                            <td class="fw-bold">{{promesse.PpaMontantEffectif ? (promesse.PpaMontantEffectif | currency:'EUR') : '-'}}</td>
+                            <td>
+                                <span class="badge" [ngClass]="getStatutBadgeClass(promesse.PpaStatut)">
+                        {{getStatutText(promesse.PpaStatut)}}
+                        </span>
+                    </td>
+                    <td>Agent {{promesse.PpaAgentId}}</td>
+                            <td class="text-end" style="min-width: 120px;">
+                                <div class="dropdown d-inline-block" ngbDropdown>
+                                    <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                                        <a class="dropdown-item text-info" (click)="viewPromesseDetails(promesse)" href="javascript:void(0);">
+                                            <i class="las la-eye me-2"></i>Voir détails
+                                        </a>
+                                        <a class="dropdown-item text-primary" (click)="openEditPromesseModal(promesse)" href="javascript:void(0);">
+                                            <i class="las la-edit me-2"></i>Modifier
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-success" (click)="marquerCommeTenue(promesse)" href="javascript:void(0);" *ngIf="promesse.PpaStatut === 'EN_ATTENTE'">
+                                            <i class="las la-check me-2"></i>Marquer comme tenue
+                                        </a>
+                                        <a class="dropdown-item text-danger" (click)="deletePromesse(promesse)" href="javascript:void(0);">
+                                            <i class="las la-trash-alt me-2"></i>Supprimer
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="8">
+                                <div class="text-center py-5">
+                                    <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Aucune promesse de paiement trouvée</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Total: {{ promesseList.length }} promesse(s) -
+                        En attente: {{ getPromessesEnAttente().length }} -
+                        En retard: {{ getPromessesEnRetard().length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+<!-- list-reclamation-client.component.html -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Gestion des Réclamations Clients</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Service Client</a></li>
+                        <li class="breadcrumb-item active">Réclamations Clients</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Toutes les réclamations clients</h4>
+                        <p class="text-muted mb-0">Gérez les plaintes, requêtes et réclamations des clients</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" (click)="openAddReclamationModal()">
+                                <i class="las la-plus me-1"></i> Nouvelle Réclamation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">Référence</th>
+                            <th scope="col">Client</th>
+                            <th scope="col">Date Soumission</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Canal</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Priorité</th>
+                            <th scope="col">Date Limite</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (reclamation of reclamationList; track reclamation.id) {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-primary">{{reclamation.numeroReference || 'N/A'}}</span>
+                            </td>
+                            <td>CLI{{reclamation.cliId}}</td>
+                            <td>{{reclamation.dateSoumission | date:'dd/MM/yyyy HH:mm'}}</td>
+                            <td>{{getTypeText(reclamation.type || '')}}</td>
+                            <td>{{getCanalText(reclamation.canal || '')}}</td>
+                            <td>
+                                <span class="badge" [ngClass]="getStatutBadgeClass(reclamation.statut)">
+                                    {{reclamation.statut}}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge" [ngClass]="getPrioriteBadgeClass(reclamation.priorite)">
+                                    {{reclamation.priorite}}
+                                </span>
+                            </td>
+                            <td>{{reclamation.delaiResolution | date:'dd/MM/yyyy'}}</td>
+                            <td class="text-end" style="min-width: 120px;">
+                                <div class="dropdown d-inline-block" ngbDropdown>
+                                    <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                                        <a class="dropdown-item text-info" (click)="viewReclamationDetails(reclamation)" href="javascript:void(0);">
+                                            <i class="las la-eye me-2"></i>Voir détails
+                                        </a>
+                                        <a class="dropdown-item text-primary" (click)="openEditReclamationModal(reclamation)" href="javascript:void(0);">
+                                            <i class="las la-edit me-2"></i>Modifier
+                                        </a>
+                                        <a class="dropdown-item text-success" (click)="openAddCommunicationModal(reclamation)" href="javascript:void(0);">
+                                            <i class="las la-comment me-2"></i>Ajouter communication
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item text-danger" (click)="deleteReclamation(reclamation)" href="javascript:void(0);">
+                                            <i class="las la-trash-alt me-2"></i>Supprimer
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="9">
+                                <div class="text-center py-5">
+                                    <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Aucune réclamation trouvée</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Total: {{ reclamationList.length }} enregistrement(s)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+<!-- list-suivi-credit-mens.component.html -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Suivi Mensuel des Crédits</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Risque Crédit</a></li>
+                        <li class="breadcrumb-item active">Suivi Mensuel</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Tous les suivis mensuels de crédits</h4>
+                        <p class="text-muted mb-0">État mensuel de la qualité de la créance pour le suivi du portefeuille</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    (click)="exportToExcel()"
+                                    title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="openAddSuiviModal()">
+                                <i class="las la-plus me-1"></i> Nouveau Suivi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col">Compte</th>
+                            <th scope="col">Date Suivi</th>
+                            <th scope="col">Solde Dû</th>
+                            <th scope="col">Jours Retard</th>
+                            <th scope="col">Principal Retard</th>
+                            <th scope="col">Classification</th>
+                            <th scope="col">Contentieux</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (suivi of suiviList; track suivi.ScmId) {
+                        <tr>
+                            <td>{{suivi.CptId}}</td>
+                            <td>{{suivi.ScmDateSuivi | date:'dd/MM/yyyy'}}</td>
+                            <td class="fw-bold">{{suivi.ScmSoldeDu | currency:'EUR'}}</td>
+                            <td>
+                                <span class="badge" [ngClass]="getRetardBadgeClass(suivi.ScmJoursRetard)">
+                        {{suivi.ScmJoursRetard}} jours
+                                </span>
+                            </td>
+                            <td>{{suivi.ScmImpayePrincipal | currency:'EUR'}}</td>
+                            <td>
+                                <span class="badge" [ngClass]="getClassificationBadgeClass(suivi.ClrId)">
+                        {{getClassificationText(suivi.ClrId)}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge" [ngClass]="suivi.ScmStatutContentieux ? 'bg-danger' : 'bg-success'">
+                        {{suivi.ScmStatutContentieux ? 'Oui' : 'Non'}}
+                        </span>
+                    </td>
+                    <td class="text-end" style="min-width: 120px;">
+                        <div class="dropdown d-inline-block" ngbDropdown>
+                            <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                                <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                                <a class="dropdown-item text-info" (click)="viewSuiviDetails(suivi)" href="javascript:void(0);">
+                                    <i class="las la-eye me-2"></i>Voir détails
+                                </a>
+                                <a class="dropdown-item text-primary" (click)="openEditSuiviModal(suivi)" href="javascript:void(0);">
+                                    <i class="las la-edit me-2"></i>Modifier
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" (click)="deleteSuivi(suivi)" href="javascript:void(0);">
+                                    <i class="las la-trash-alt me-2"></i>Supprimer
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="8">
+                                <div class="text-center py-5">
+                                    <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Aucun suivi de crédit trouvé</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Total: {{ suiviList.length }} enregistrement(s)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

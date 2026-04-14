@@ -1,0 +1,118 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Paramétrage des Périodicités</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Gestion des Produits Financiers</a></li>
+<li class="breadcrumb-item active">Périodicités (P.8)</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Fréquences de remboursement et de capitalisation</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<button
+type="button"
+class="btn btn-primary btn-sm"
+(click)="openAddModal('lg')">
+<i class="las la-plus me-1"></i> Nouvelle Périodicité
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">ID</th>
+<th scope="col" sortable="nom" (sort)="onSort($event)">Nom/Libellé</th>
+<th scope="col" sortable="code" (sort)="onSort($event)">Code Court</th>
+<th scope="col" class="text-end" sortable="joursReference" (sort)="onSort($event)">Jours de référence</th>
+<th scope="col" sortable="description" (sort)="onSort($event)">Description</th>
+<th scope="col" sortable="statut" (sort)="onSort($event)">Statut</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (periodicite of produits$ | async; track periodicite.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{periodicite?.id}}</span>
+</td>
+<td>
+<span class="fw-semibold">{{periodicite?.nom}}</span>
+</td>
+<td><small>{{periodicite?.code}}</small></td>
+<td class="text-end">
+<span class="fw-semibold">{{periodicite?.joursReference}}</span> jours
+</td>
+<td><small>{{periodicite?.description}}</small></td>
+<td>
+<span class="badge" [ngClass]="getStatutBadgeClass(periodicite.statut)">
+{{periodicite?.statut}}
+</span>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a href="javascript:void(0);" class="me-2" title="Produits rattachés">
+<i class="las la-tag text-primary fs-20"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-info" (click)="viewModel(periodicite)" href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir détails</a>
+<a class="dropdown-item text-primary" (click)="openEditModal(periodicite)" href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+<div class="dropdown-divider"></div>
+<a class="dropdown-item text-danger" href="javascript:void(0);"><i class="las la-trash-alt me-2"></i>Supprimer</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="7">
+<div class="text-center py-5">
+<i class="las la-box-open" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucune périodicité configurée</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

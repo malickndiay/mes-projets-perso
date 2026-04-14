@@ -1,0 +1,229 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Domaine de Risque (CRE_DOMAINE_RISQUE)</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="creDomaineRisque"
+        >
+          <option [value]="null">Tous les Domaines</option>
+          <option *ngFor="let domaine of domaines" [value]="domaine">
+            {{ domaine }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Risque Résiduel (NIV_RISK_ID_RESIDUEL)</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="nivRiskIdResiduel"
+        >
+          <option [value]="null">Tous les Niveaux</option>
+          <option *ngFor="let niveau of niveauxRisque" [value]="niveau.id">
+            {{ niveau.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Identification et Évaluation du Risque (8.06)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Domaine de Risque (CRE_DOMAINE_RISQUE)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="creDomaineRisque"
+          [class.is-invalid]="isFieldInvalid('creDomaineRisque')"
+        >
+          <option [value]="null">Sélectionner un domaine...</option>
+          <option *ngFor="let domaine of domaines" [value]="domaine">
+            {{ domaine }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('creDomaineRisque')"
+        >
+          {{ getErrorMessage('creDomaineRisque') }}
+        </div>
+      </div>
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >Description du Scénario (CRE_DESCRIPTION_SCENARIO)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Perte de données client due à une panne serveur"
+          formControlName="creDescriptionScenario"
+          [class.is-invalid]="isFieldInvalid('creDescriptionScenario')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('creDescriptionScenario')"
+        >
+          {{ getErrorMessage('creDescriptionScenario') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-4 mt-4 p-3 border rounded border-warning">
+      <div class="col-12">
+        <h5 class="text-warning border-bottom pb-2">
+          Risque Inhérent (Probabilité x Impact, avant contrôle)
+        </h5>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Probabilité (CRE_PROBABILITE)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="creProbabilite"
+        >
+          <option *ngFor="let prob of probabilites" [value]="prob">
+            {{ prob }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Impact (CRE_IMPACT) <small style="color: red">*</small></label
+        >
+        <select class="form-select form-select-lg" formControlName="creImpact">
+          <option *ngFor="let impact of impacts" [value]="impact">
+            {{ impact }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Niveau Inhérent (P.33) <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg bg-light fw-bold"
+          formControlName="nivRiskIdInherent"
+        >
+          <option *ngFor="let niveau of niveauxRisque" [value]="niveau.id">
+            {{ niveau.nom | uppercase }}
+          </option>
+        </select>
+        <small class="text-muted"
+          >Le niveau est dérivé de la matrice PxB (Probabilité x Impact).</small
+        >
+      </div>
+    </div>
+
+    <div class="row mb-4 mt-4 p-3 border rounded border-success">
+      <div class="col-12">
+        <h5 class="text-success border-bottom pb-2">
+          Contrôles et Risque Résiduel (Après Mitigation)
+        </h5>
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label"
+          >Contrôles Existants (CRE_CONTRÔLES_EXISTANTS)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="creContrôlesExistants"
+          [class.is-invalid]="isFieldInvalid('creContrôlesExistants')"
+          placeholder="Ex: Sauvegardes journalières, Assurance Crédit, Procédures de double validation..."
+        ></textarea>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('creContrôlesExistants')"
+        >
+          {{ getErrorMessage('creContrôlesExistants') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Niveau Résiduel (NIV_RISK_ID_RESIDUEL)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg bg-light fw-bold"
+          formControlName="nivRiskIdResiduel"
+        >
+          <option *ngFor="let niveau of niveauxRisque" [value]="niveau.id">
+            {{ niveau.nom | uppercase }}
+          </option>
+        </select>
+        <small class="text-muted"
+          >Risque restant après l'efficacité des contrôles.</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date de la Dernière Revue (CRE_DATE_REVUE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="creDateRevue"
+          [class.is-invalid]="isFieldInvalid('creDateRevue')"
+        />
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label"
+          >Plan de Mitigation / Actions (CRE_PLAN_MITIGATION)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="crePlanMitigation"
+          [class.is-invalid]="isFieldInvalid('crePlanMitigation')"
+          placeholder="Actions à réaliser pour descendre le risque résiduel au niveau souhaité (ex: Audit, achat d'assurance)."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Enregistrer la Revue du Risque'
+            : 'Ajouter à la Cartographie'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

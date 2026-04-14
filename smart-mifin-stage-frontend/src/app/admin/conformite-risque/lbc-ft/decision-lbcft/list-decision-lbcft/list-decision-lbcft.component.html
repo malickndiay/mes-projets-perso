@@ -1,0 +1,187 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Historique des Décisions LBC/FT (8.02)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Conformité & Risques</a>
+            </li>
+            <li class="breadcrumb-item active">Décisions d'Enquête</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Conclusions et actions prises suite aux investigations (8.01)
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Décision (DEC_LBC_ID)
+                </th>
+                <th scope="col" sortable="alrId" (sort)="onSort($event)">
+                  Alerte Source (ALR_ID)
+                </th>
+                <th scope="col" sortable="decLbcDate" (sort)="onSort($event)">
+                  Date Décision
+                </th>
+                <th scope="col" sortable="decLbcAction" (sort)="onSort($event)">
+                  Action Prise (DEC_LBC_ACTION)
+                </th>
+                <th
+                  scope="col"
+                  sortable="decLbcDeclarationDS"
+                  (sort)="onSort($event)"
+                >
+                  Déclaration de Soupçon (DS)
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (decision of produits$ | async; track decision.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ decision?.id }}</span>
+                    <small class="d-block text-muted"
+                      >Conservation:
+                      {{ decision.decLbcStatutConservation }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold text-danger">{{
+                      decision?.alrId
+                    }}</span>
+                    <small class="d-block text-muted">{{
+                      decision?.descriptionAlerte
+                    }}</small>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      decision.decLbcDate | date: 'short'
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getActionBadgeClass(decision.decLbcAction)"
+                    >
+                      {{ decision?.decLbcAction }}
+                    </span>
+                    <small
+                      class="d-block text-muted text-truncate"
+                      style="max-width: 200px"
+                      >Justification:
+                      {{
+                        decision?.decLbcJustification | slice: 0 : 30
+                      }}...</small
+                    >
+                  </td>
+                  <td>
+                    @if (decision.decLbcDeclarationDS) {
+                      <span class="badge bg-danger">OUI</span>
+                      <small class="d-block text-danger"
+                        >Réf DS: {{ decision.decLbcRefDS }}</small
+                      >
+                    } @else {
+                      <span class="badge bg-primary">NON</span>
+                    }
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openViewModal(decision)"
+                        title="Voir Détails de la Décision"
+                      >
+                        <i class="las la-file-alt me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-info"
+                          href="javascript:void(0);"
+                          ><i class="las la-external-link-alt me-2"></i>Voir
+                          Alerte Complète (8.01)</a
+                        >
+                        <a
+                          class="dropdown-item text-success"
+                          *ngIf="decision.decLbcDeclarationDS"
+                          href="javascript:void(0);"
+                          ><i class="las la-print me-2"></i>Télécharger Rapport
+                          DS</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-book-reader"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucune décision LBC/FT finale enregistrée.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

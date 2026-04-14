@@ -1,0 +1,141 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Écritures Comptables</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Écritures Comptables (Grand Livre)</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Journal Général (Lignes d'écritures)</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddECRModal('xl')">
+                <i class="las la-plus me-1"></i> Nouvelle Ligne
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des écritures -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="ecrDate" (sort)="onSort($event)">Date</th>
+              <th scope="col" sortable="ecrId" (sort)="onSort($event)">Réf. Ligne / Pièce</th>
+              <th scope="col" sortable="jrnNom" (sort)="onSort($event)">Journal</th>
+              <th scope="col" sortable="ecrLibelle" (sort)="onSort($event)">Libellé / Compte GL</th>
+              <th scope="col" class="text-end" sortable="ecrMontantDebit" (sort)="onSort($event)">Débit (FCFA)</th>
+              <th scope="col" class="text-end" sortable="ecrMontantCredit" (sort)="onSort($event)">Crédit (FCFA)</th>
+              <th scope="col" sortable="ecrStatut" (sort)="onSort($event)">Statut</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (ecr of displayECRs; track ecr.ecrId) {
+                <tr>
+                  <td>{{ecr?.ecrDate | date:'dd/MM/yyyy'}}</td>
+                  <td>
+                    <span class="fw-semibold">{{ecr?.ecrId}}</span>
+                    <br>
+                    <small class="text-muted">Pièce: {{ecr?.ecrReferencePiece || '-'}}</small>
+                  </td>
+                  <td>{{ecr?.jrnNom}}</td>
+                  <td>
+                    <span class="fw-semibold">{{ecr?.ecrLibelle}}</span>
+                    <br>
+                    <small class="text-primary">{{ecr?.ecrPccId}} - {{ecr?.pccLibelle}}</small>
+                  </td>
+                  <td class="text-end text-danger fw-bold">
+                    {{ (ecr?.ecrMontantDebit ?? 0) > 0 ? (ecr?.ecrMontantDebit | number:'1.0-2') : '' }}
+                  </td>
+                  <td class="text-end text-success fw-bold">
+                    {{ (ecr?.ecrMontantCredit ?? 0) > 0 ? (ecr?.ecrMontantCredit | number:'1.0-2') : '' }}
+                  </td>
+                  <td>
+                  <span class="badge" [ngClass]="getStatutBadgeClass(ecr.ecrStatut)">
+                    {{ecr?.ecrStatut}}
+                  </span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Transaction Source">
+                        <i class="las la-external-link-alt text-muted fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-primary" (click)="openEditECRModal(ecr)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-ban me-2"></i>Annuler</a>
+                        <a class="dropdown-item text-secondary" href="javascript:void(0);"><i
+                          class="las la-tags me-2"></i>Lettrer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune écriture comptable trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pied de page du tableau (Pagination intégrée) -->
+        <div class="d-flex justify-content-between p-2">
+          <span class="text-muted">
+            Total: <b>{{totalECRs | number}}</b> lignes d'écritures affichées
+          </span>
+
+          <ngb-pagination
+            [collectionSize]="totalECRs"
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            (pageChange)="handlePageChange($event)">
+          </ngb-pagination>
+
+          <select class="form-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="handlePageSizeChange()">
+            <option [ngValue]="5">5 éléments par page</option>
+            <option [ngValue]="10">10 éléments par page</option>
+            <option [ngValue]="25">25 éléments par page</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

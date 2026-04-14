@@ -1,0 +1,152 @@
+<!-- form-profil-risque-kyc.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Profil de Risque KYC' : 'Nouveau Profil de Risque KYC' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- ID Profil (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">ID Profil</label>
+                <input type="text" class="form-control" formControlName="PrfRisqueId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Client -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Client <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CliId"
+                        [class.is-invalid]="isFieldInvalid('CliId')">
+                    <option value="">Sélectionner un client</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="CLI001">Client 001</option>
+                    <option value="CLI002">Client 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CliId')">
+                    {{getErrorMessage('CliId')}}
+                </div>
+            </div>
+
+            <!-- Statut KYC -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut KYC <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="SttKycId"
+                        [class.is-invalid]="isFieldInvalid('SttKycId')">
+                    <option *ngFor="let statut of statutsKyc" [value]="statut.code">
+                        {{statut.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SttKycId')">
+                    {{getErrorMessage('SttKycId')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Score de risque -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Score de risque <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" placeholder="1.0 à 10.0"
+                       formControlName="PrfScoreRisque"
+                       step="0.1" min="1" max="10"
+                       [class.is-invalid]="isFieldInvalid('PrfScoreRisque')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfScoreRisque')">
+                    {{getErrorMessage('PrfScoreRisque')}}
+                </div>
+            </div>
+
+            <!-- Catégorie de risque -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Catégorie de risque <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="PrfCategorieRisque"
+                        [class.is-invalid]="isFieldInvalid('PrfCategorieRisque')">
+                    <option *ngFor="let categorie of categories" [value]="categorie.code">
+                        {{categorie.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfCategorieRisque')">
+                    {{getErrorMessage('PrfCategorieRisque')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date d'évaluation -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date d'évaluation <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="PrfDateEvaluation"
+                       [class.is-invalid]="isFieldInvalid('PrfDateEvaluation')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfDateEvaluation')">
+                    {{getErrorMessage('PrfDateEvaluation')}}
+                </div>
+            </div>
+
+            <!-- Date de prochaine revue -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de prochaine revue <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="PrfProchaineRevue"
+                       [class.is-invalid]="isFieldInvalid('PrfProchaineRevue')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfProchaineRevue')">
+                    {{getErrorMessage('PrfProchaineRevue')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Motif de non-conformité -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Motif de non-conformité</label>
+                <textarea class="form-control"
+                          placeholder="Détaillez le motif de non-conformité..."
+                          formControlName="PrfMotifNonConformite"
+                          rows="3"
+                          [class.is-invalid]="isFieldInvalid('PrfMotifNonConformite')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfMotifNonConformite')">
+                    {{getErrorMessage('PrfMotifNonConformite')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Filtrage sanctions -->
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" formControlName="PrfFiltrageSanctions"
+                           id="PrfFiltrageSanctions">
+                    <label class="form-check-label" for="PrfFiltrageSanctions">
+                        Filtrage sanctions
+                    </label>
+                </div>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfFiltrageSanctions')">
+                    {{getErrorMessage('PrfFiltrageSanctions')}}
+                </div>
+            </div>
+
+            <!-- Mesures renforcées -->
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" formControlName="PrfMesuresRenforcees"
+                           id="PrfMesuresRenforcees">
+                    <label class="form-check-label" for="PrfMesuresRenforcees">
+                        Mesures de vigilance renforcée
+                    </label>
+                </div>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrfMesuresRenforcees')">
+                    {{getErrorMessage('PrfMesuresRenforcees')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

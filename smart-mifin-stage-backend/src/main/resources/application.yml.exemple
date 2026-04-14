@@ -1,0 +1,67 @@
+server:
+  port: 7333
+  max-http-header-size: 64KB
+  tomcat:
+    max-http-form-post-size: -1
+    max-swallow-size: -1
+  servlet:
+    context-path: /smartmifin-api-v1
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+spring:
+  profiles:
+    active: default
+  datasource:
+    name: ${DB_NAME:smartmifin_db}
+    host: ${DB_HOST:127.0.0.1}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:root}
+    url: jdbc:postgresql://${spring.datasource.host}:5432/${spring.datasource.name}?autoReconnect=true&useSSL=false&createDatabaseIfNotExist=true
+
+  jpa:
+    hibernate:
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+      # ATTENTION : En production, ne jamais utiliser 'update'.
+      # Utilise 'validate' ou 'none' une fois la DB stable. 'update' peut ralentir le démarrage.
+      ddl-auto: update
+    show-sql: false
+    open-in-view: true # Ajout recommandé pour éviter les erreurs "LazyInitializationException" si tu en as
+
+  application:
+    name: smartmifin
+
+smartmifin:
+  app:
+    jwtSecret: smartmifin
+    jwtExpiration: 86400
+
+# Configuration des fichiers
+storage-document:
+  file-storage-root-path: ${user.home}/Documents/upload/smartmifin
+  template-name: template.vm
+
+file:
+  upload-dir: ${user.home}/Documents/upload/smartmifin/images
+  serve-path: /uploads/images
+
+security-jwt:
+  base64-secret: MmMzN2VlODJhN2U3NDk2NzQ2ZjE4Nzg3ZDkxYzg5ZDdkZDEwMTdjYWM3OWRiYjQwOWU4M2NiYTdmOThkYTU3OTI3Nzg2YTAwYTc2ODEyMzgwNjhiYTU2MTkyNDNmNWJiODc5Y2M4MWVhNjJhYTU3ZjRmNzEzZDhlZmYxNDlhYWM=
+  token-validity-in-seconds: 86400
+  token-validity-in-seconds-for-remember-me: 86400
+
+webg-mail:
+  enabled: false
+  from: admin@admin.com
+  base-url: http://localhost:4200
+
+smartmifin-cors:
+  cors:
+    allowed-origins: "http://localhost:4200,http://localhost:4300,http://185.166.39.101"
+    allowed-methods: "*"
+    allowed-headers: "*"
+    exposed-headers: "Authorization,Link,Content-Disposition" # Ajout de Content-Disposition pour le téléchargement
+    allow-credentials: true
+    max-age: 1800

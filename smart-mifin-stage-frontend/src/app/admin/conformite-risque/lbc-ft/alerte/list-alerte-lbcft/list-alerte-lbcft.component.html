@@ -1,0 +1,197 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Alertes LBC/FT et Surveillance (8.01)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Conformité & Risques</a>
+            </li>
+            <li class="breadcrumb-item active">Alertes LBC/FT</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Enregistrement et suivi des détections d'activités suspectes
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Alerte (ALR_ID)
+                </th>
+                <th scope="col" sortable="nomClient" (sort)="onSort($event)">
+                  Client (CLI_ID)
+                </th>
+                <th scope="col" sortable="nomTypologie" (sort)="onSort($event)">
+                  Typologie Déclencheur (P.30)
+                </th>
+                <th scope="col" sortable="alrDateHeure" (sort)="onSort($event)">
+                  Date Détection
+                </th>
+                <th
+                  scope="col"
+                  sortable="alrNiveauRisque"
+                  (sort)="onSort($event)"
+                >
+                  Niveau Risque
+                </th>
+                <th scope="col" sortable="alrStatut" (sort)="onSort($event)">
+                  Statut
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (alerte of produits$ | async; track alerte.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ alerte?.id }}</span>
+                    <small class="d-block text-muted"
+                      >Agent Enquête:
+                      {{ alerte?.alrAgentConformiteId || 'N/A' }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ alerte?.nomClient }}</span>
+                    <small class="d-block text-muted"
+                      >CLI ID: {{ alerte?.cliId }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold"
+                      >{{ alerte?.nomTypologie | slice: 0 : 30 }}...</span
+                    >
+                    <small class="d-block text-muted"
+                      >{{ alerte.alrDescription | slice: 0 : 50 }}...</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      alerte.alrDateHeure | date: 'short'
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getRisqueBadgeClass(alerte.alrNiveauRisque)"
+                    >
+                      {{ alerte?.alrNiveauRisque }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getStatutBadgeClass(alerte.alrStatut)"
+                    >
+                      {{ alerte?.alrStatut }}
+                    </span>
+                    <small class="d-block text-muted" *ngIf="alerte.decLbcId"
+                      >Décision: {{ alerte.decLbcId }}</small
+                    >
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openInvestigateModal(alerte)"
+                        title="Mener l'Enquête"
+                      >
+                        <i class="las la-gavel me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-warning"
+                          (click)="openInvestigateModal(alerte)"
+                          href="javascript:void(0);"
+                          ><i class="las la-search-dollar me-2"></i
+                          >Démarrer/Poursuivre Enquête</a
+                        >
+                        <a
+                          class="dropdown-item text-danger"
+                          *ngIf="alerte.alrStatut === 'Ouverte'"
+                          href="javascript:void(0);"
+                          ><i class="las la-ban me-2"></i>Bloquer Compte
+                          (Préventif)</a
+                        >
+                        <a
+                          class="dropdown-item text-info"
+                          *ngIf="alerte.decLbcId"
+                          href="javascript:void(0);"
+                          ><i class="las la-book-open me-2"></i>Voir Décision
+                          Finale (8.02)</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-bell"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucune alerte LBC/FT en cours d'investigation.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

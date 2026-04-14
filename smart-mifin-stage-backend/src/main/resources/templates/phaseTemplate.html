@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* Votre CSS pour la mise en page PDF */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+<h1>Liste des Projets</h1>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Type de Projet</th>
+        <th>Formule</th>
+        <th>Poids</th>
+        <th>Date de Début Prévue</th>
+        <th>Date de Fin Prévue</th>
+        <th>Date de Début Réelle</th>
+        <th>Date de Fin Réelle</th>
+        <th>Budget</th>
+        <th>Description</th>
+        <th>Objectif Global</th>
+        <th>Publié</th>
+        <th>Tag</th>
+        <th>Désorganisé</th>
+    </tr>
+    #foreach($project in $projects)
+    <tr>
+        <td>$project.id</td>
+        <td>$project.code</td>
+        <td>$project.name</td>
+        <td>$project.type</td>
+        <td>$project.formula</td>
+        <td>$project.poids</td>
+        <td>$project.expectedStartDate</td>
+        <td>$project.expectedEndDate</td>
+        <td>$project.actualStartDate</td>
+        <td>$project.actualEndDate</td>
+        <td>$project.budget</td>
+        <td>$project.description</td>
+        <td>$project.overallObjective</td>
+        <td>$project.publish</td>
+        <td>$project.tag</td>
+        <td>$project.disorganized</td>
+    </tr>
+    #end
+</table>
+</body>
+</html>

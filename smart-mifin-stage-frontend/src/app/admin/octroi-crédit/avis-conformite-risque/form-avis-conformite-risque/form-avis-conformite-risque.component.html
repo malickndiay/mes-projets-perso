@@ -1,0 +1,173 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Avis</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID Avis (ACR_ID)"
+               formControlName="acrId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Demande (DCR_ID)</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID Demande de Crédit"
+               formControlName="dcrId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Type de Contrôle</label>
+        <select class="form-select form-select-lg" formControlName="acrControleType">
+          <option [value]="null">Tous les contrôles</option>
+          <option *ngFor="let type of typesControle" [value]="type">{{type}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Avis Final</label>
+        <select class="form-select form-select-lg" formControlName="acrAvisFinal">
+          <option [value]="null">Tous les avis</option>
+          <option *ngFor="let avis of avisFinalOptions" [value]="avis">{{avis}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Résultat</label>
+        <select class="form-select form-select-lg" formControlName="acrResultatConforme">
+          <option [value]="null">Tous</option>
+          <option [ngValue]="true">Conforme</option>
+          <option [ngValue]="false">Non Conforme</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de base -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations du Contrôle de Risque</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Avis (ACR_ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="acrId" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Demande de Crédit (DCR_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="dcrId"
+                [class.is-invalid]="isFieldInvalid('dcrId')">
+          <option [value]="null">Sélectionner Demande...</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dcrId')">
+          {{getErrorMessage('dcrId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Contrôle <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="acrControleType"
+                [class.is-invalid]="isFieldInvalid('acrControleType')">
+          <option *ngFor="let type of typesControle" [value]="type">{{type}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrControleType')">
+          {{getErrorMessage('acrControleType')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date du Contrôle <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="acrDateControle"
+               [class.is-invalid]="isFieldInvalid('acrDateControle')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrDateControle')">
+          {{getErrorMessage('acrDateControle')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Résultats de conformité -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Résultats et Conformité [2]</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Avis Final du Service Conformité [3] <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="acrAvisFinal"
+                [class.is-invalid]="isFieldInvalid('acrAvisFinal')">
+          <option *ngFor="let avis of avisFinalOptions" [value]="avis">{{avis}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrAvisFinal')">
+          {{getErrorMessage('acrAvisFinal')}}
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-12 mb-3 d-flex align-items-center">
+        <div class="form-check form-switch form-switch-lg form-switch-success mt-4">
+          <input class="form-check-input" type="checkbox" formControlName="acrResultatConforme" />
+          <label class="form-check-label text-muted">Résultat Conforme (VRAI/FAUX) [2]</label>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-12 mb-3"
+           *ngIf="form.get('acrControleType')?.value === 'Plafond Prudentiel' || form.get('acrControleType')?.value === 'Division du risque'">
+        <label class="form-label">Plafond Règlementaire Vérifié (FCFA) [2]</label>
+        <input type="number" class="form-control form-control-lg"
+               placeholder="Ex: 50 000 000 (Plafond légal)" formControlName="acrPlafondReglementaireVerifie" min="0" />
+      </div>
+
+    </div>
+
+    <!-- Détails de l'analyse TEG/Usure -->
+    <div class="row" *ngIf="form.get('acrControleType')?.value === 'TEG/Usure'">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Taux Effectif Global (TEG) Calculé (%) [3] <small
+          style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" formControlName="acrCalculTeg"
+               [class.is-invalid]="isFieldInvalid('acrCalculTeg')" min="0" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrCalculTeg')">
+          {{getErrorMessage('acrCalculTeg')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Seuil d'Usure Applicable (%) [3] <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" formControlName="acrSeuilUsureApplicable"
+               [class.is-invalid]="isFieldInvalid('acrSeuilUsureApplicable')" min="0" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrSeuilUsureApplicable')">
+          {{getErrorMessage('acrSeuilUsureApplicable')}}
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Détail de la Violation -->
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label">Détail de la Violation Réglementaire [2]
+          <small style="color: red;"
+                 *ngIf="form.get('acrResultatConforme')?.value === false">*</small></label>
+        <textarea class="form-control form-control-lg" formControlName="acrDetailViolation" rows="3"
+                  placeholder="Description de la non-conformité (obligatoire si résultat non conforme)"
+                  [class.is-invalid]="isFieldInvalid('acrDetailViolation')"></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('acrDetailViolation')">
+          {{getErrorMessage('acrDetailViolation')}}
+        </div>
+      </div>
+    </div>
+
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

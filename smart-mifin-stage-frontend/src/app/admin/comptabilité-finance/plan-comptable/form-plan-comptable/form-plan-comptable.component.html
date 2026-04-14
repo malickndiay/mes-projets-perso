@@ -1,0 +1,142 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Numéro de Compte</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Numéro GL" formControlName="pccId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Libellé</label>
+        <input type="text" class="form-control form-control-lg" placeholder="Libellé du Compte" formControlName="pccLibelle" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Classe</label>
+        <select class="form-select form-select-lg" formControlName="pccClasse">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let classe of pccClasses" [value]="classe">{{classe}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Catégorie</label>
+        <select class="form-select form-select-lg" formControlName="pccCategorie">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let cat of pccCategories" [value]="cat.code">{{cat.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Nature (Solde normal)</label>
+        <select class="form-select form-select-lg" formControlName="pccNature">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let nature of pccNatures" [value]="nature.code">{{nature.libelle}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Restreint Agence</label>
+        <select class="form-select form-select-lg" formControlName="pccAgenceRestriction">
+          <option [value]="null">Tous</option>
+          <option [value]="true">Oui</option>
+          <option [value]="false">Non</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations du Compte GL -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations du Compte GL</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">Numéro de Compte (ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="pccId" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Libellé du Compte <small style="color: red;">*</small></label>
+        <input type="text" class="form-control form-control-lg" placeholder="Libellé du Compte" formControlName="pccLibelle"
+               [class.is-invalid]="isFieldInvalid('pccLibelle')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccLibelle')">
+          {{getErrorMessage('pccLibelle')}}
+        </div>
+      </div>
+      <div class="col-md-2 col-sm-12 mb-3">
+        <label class="form-label">Classe <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="pccClasse" [class.is-invalid]="isFieldInvalid('pccClasse')">
+          <option *ngFor="let classe of pccClasses" [value]="classe">{{classe}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccClasse')">
+          {{getErrorMessage('pccClasse')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Catégorie <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="pccCategorie"
+                [class.is-invalid]="isFieldInvalid('pccCategorie')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let cat of pccCategories" [value]="cat.code">{{cat.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccCategorie')">
+          {{getErrorMessage('pccCategorie')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Nature (Solde normal) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="pccNature" [class.is-invalid]="isFieldInvalid('pccNature')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let nature of pccNatures" [value]="nature.code">{{nature.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccNature')">
+          {{getErrorMessage('pccNature')}}
+        </div>
+      </div>
+    </div>
+    <!-- Paramètres d'utilisation -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Paramètres</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de création <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="pccDateCreation"
+               [class.is-invalid]="isFieldInvalid('pccDateCreation')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccDateCreation')">
+          {{getErrorMessage('pccDateCreation')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Restreint à une Agence <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="pccAgenceRestriction"
+                [class.is-invalid]="isFieldInvalid('pccAgenceRestriction')">
+          <option [value]="false">Non</option>
+          <option [value]="true">Oui (ex: Comptes Caisse/Banque)</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccAgenceRestriction')">
+          {{getErrorMessage('pccAgenceRestriction')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

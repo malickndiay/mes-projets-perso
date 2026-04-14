@@ -1,0 +1,225 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Domaine de Risque (8.06)</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="creDomaineRisque"
+        >
+          <option [value]="null">Tous les Domaines</option>
+          <option *ngFor="let domaine of domaines" [value]="domaine">
+            {{ domaine }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Objectif RTO Atteint ?</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="incRTOAtteint"
+        >
+          <option [value]="null">Tous</option>
+          <option [value]="true">OUI</option>
+          <option [value]="false">NON</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-danger border-bottom pb-2">
+          Déclaration et Suivi de l'Incident Majeur (8.07)
+        </h5>
+      </div>
+    </div>
+
+    <!-- Identification de l'Incident -->
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Scénario de Risque Associé (CRE_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="creId"
+          [class.is-invalid]="isFieldInvalid('creId')"
+        >
+          <option [value]="null">
+            Sélectionner le scénario de risque (8.06)...
+          </option>
+          <option
+            *ngFor="let scenario of scenariosRisque"
+            [value]="scenario.id"
+          >
+            {{ scenario.nom }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('creId')">
+          {{ getErrorMessage('creId') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Impact Financier (Perte enregistrée) (INC_IMPACT_FINANCIER)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="50000"
+          formControlName="incImpactFinancier"
+          [class.is-invalid]="isFieldInvalid('incImpactFinancier')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('incImpactFinancier')"
+        >
+          {{ getErrorMessage('incImpactFinancier') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date/Heure Début de l'Interruption (INC_DATE_DÉBUT)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg bg-light"
+          formControlName="incDateDébut"
+          [class.is-invalid]="isFieldInvalid('incDateDébut')"
+          [disabled]="isEditMode"
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date/Heure Fin de Résolution (INC_DATE_FIN)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="incDateFin"
+          [class.is-invalid]="isFieldInvalid('incDateFin')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('incDateFin')">
+          {{ getErrorMessage('incDateFin') }}
+        </div>
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label"
+          >Rapport Détaillé de l'Incident (INC_DESCRIPTION)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="4"
+          formControlName="incDescription"
+          [class.is-invalid]="isFieldInvalid('incDescription')"
+          placeholder="Décrivez la cause, la séquence des événements et les mesures immédiates prises..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Évaluation PCA/PRA (Post-Mortem) -->
+    <div class="row mb-4 mt-4 p-3 border rounded border-primary">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Évaluation PCA/PRA et Conformité
+        </h5>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Objectif RTO Atteint ? (INC_RTO_ATTEINT)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="incRTOAtteint"
+          [disabled]="!isEditMode"
+        >
+          <option [value]="true">OUI (Reprise dans les délais prévus)</option>
+          <option [value]="false">NON (RTO manqué)</option>
+        </select>
+        <small class="text-muted">RTO = Recovery Time Objective.</small>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Objectif RPO Atteint ? (INC_RPO_ATTEINT)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="incRPOAtteint"
+          [disabled]="!isEditMode"
+        >
+          <option [value]="true">OUI (Perte de données minimale/nulle)</option>
+          <option [value]="false">NON (Perte de données significative)</option>
+        </select>
+        <small class="text-muted">RPO = Recovery Point Objective.</small>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Déclaration à l'Autorité ? (INC_DÉCLARATION_AUTORITÉ)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="incDéclarationAutorité"
+          [disabled]="!isEditMode"
+        >
+          <option [value]="true">OUI (Déclaration obligatoire)</option>
+          <option [value]="false">NON (Pas d'obligation de déclaration)</option>
+        </select>
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label"
+          >Commentaires Post-Mortem / Recommandations pour la Cartographie
+          (8.06)</label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="commentairePostMortem"
+          placeholder="Recommandations pour les plans de mitigation, plan de formation ou les révisions de PCA/PRA."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Finaliser le Rapport Post-Mortem'
+            : "Déclarer l'Incident"
+        }}
+      </button>
+    </div>
+  </form>
+</section>

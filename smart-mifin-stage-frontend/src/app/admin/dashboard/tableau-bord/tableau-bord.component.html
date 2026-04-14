@@ -1,0 +1,494 @@
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Tableau de Bord</h4>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <!-- Tabs Navigation -->
+<!--        centrer les nav-tabs-->
+        <ul ngbNav #nav="ngbNav" [(activeId)]="active" class="nav-tabs justify-content-center">
+          <li [ngbNavItem]="1">
+            <button ngbNavLink>
+              <i class="las la-chart-line me-2"></i>Vue d'ensemble
+            </button>
+            <ng-template ngbNavContent>
+              <!-- STATISTIQUES GÉNÉRALES -->
+              <div class="row mb-4 mt-3">
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="text-muted mb-2 fs-13">Total Clients</h6>
+                          <h3 class="mb-0 fw-bold">{{stats.totalClients | number:'1.0-0'}}</h3>
+                          <p class="text-success mb-0 fs-12">
+                            <i class="las la-arrow-up"></i> +{{stats.nouveauxClients}} ce mois
+                          </p>
+                        </div>
+                        <div class="text-primary" style="font-size: 2.5rem;">
+                          <i class="las la-users"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="text-muted mb-2 fs-13">Portfolio Crédit</h6>
+                          <h3 class="mb-0 fw-bold">{{formatNumber(stats.portfolioCredit)}} FCFA</h3>
+                          <p class="text-muted mb-0 fs-12">{{stats.nombreCredits}} crédits actifs</p>
+                        </div>
+                        <div class="text-success" style="font-size: 2.5rem;">
+                          <i class="las la-money-bill-wave"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="text-muted mb-2 fs-13">Total Épargne</h6>
+                          <h3 class="mb-0 fw-bold">{{formatNumber(stats.totalEpargne)}} FCFA</h3>
+                          <p class="text-success mb-0 fs-12">
+                            <i class="las la-arrow-up"></i> +{{formatNumber(stats.depotsMois)}} ce mois
+                          </p>
+                        </div>
+                        <div class="text-info" style="font-size: 2.5rem;">
+                          <i class="las la-piggy-bank"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <h6 class="text-muted mb-2 fs-13">Taux de Recouvrement</h6>
+                          <h3 class="mb-0 fw-bold">{{stats.tauxRecouvrement}}%</h3>
+                          <p class="text-danger mb-0 fs-12">PAR 30: {{stats.par30}}%</p>
+                        </div>
+                        <div class="text-warning" style="font-size: 2.5rem;">
+                          <i class="las la-chart-pie"></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GRAPHIQUES VUE D'ENSEMBLE -->
+              <div class="row">
+                <div class="col-lg-8 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Évolution des Clients</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="evolutionClientsOptions.series"
+                        [chart]="evolutionClientsOptions.chart"
+                        [colors]="evolutionClientsOptions.colors"
+                        [dataLabels]="evolutionClientsOptions.dataLabels"
+                        [stroke]="evolutionClientsOptions.stroke"
+                        [xaxis]="evolutionClientsOptions.xaxis"
+                        [yaxis]="evolutionClientsOptions.yaxis"
+                        [legend]="evolutionClientsOptions.legend">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Répartition par Segment</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="repartitionSegmentOptions.series"
+                        [chart]="repartitionSegmentOptions.chart"
+                        [labels]="repartitionSegmentOptions.labels"
+                        [colors]="repartitionSegmentOptions.colors"
+                        [legend]="repartitionSegmentOptions.legend"
+                        [plotOptions]="repartitionSegmentOptions.plotOptions">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li [ngbNavItem]="2">
+            <button ngbNavLink>
+              <i class="las la-file-invoice-dollar me-2"></i>Portfolio Crédit
+            </button>
+            <ng-template ngbNavContent>
+              <div class="row mt-3">
+                <!-- Encours crédit -->
+                <div class="col-lg-7 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Décaissements vs Remboursements (en milliers FCFA)</h5>
+                    </div>
+                    <div class="card-body" style="height: 400px;">
+                      <canvas baseChart
+                              [data]="encoursBarChartData"
+                              [options]="encoursBarChartOptions"
+                              [type]="encoursBarChartType">
+                      </canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Type de crédit -->
+                <div class="col-lg-5 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Répartition par Type de Crédit</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="typeCreditOptions.series"
+                        [chart]="typeCreditOptions.chart"
+                        [labels]="typeCreditOptions.labels"
+                        [colors]="typeCreditOptions.colors"
+                        [legend]="typeCreditOptions.legend">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Durée crédit -->
+                <div class="col-12 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Distribution par Durée de Crédit</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="dureeCreditOptions.series"
+                        [chart]="dureeCreditOptions.chart"
+                        [plotOptions]="dureeCreditOptions.plotOptions"
+                        [colors]="dureeCreditOptions.colors"
+                        [dataLabels]="dureeCreditOptions.dataLabels"
+                        [xaxis]="dureeCreditOptions.xaxis">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li [ngbNavItem]="3">
+            <button ngbNavLink>
+              <i class="las la-piggy-bank me-2"></i>Épargne
+            </button>
+            <ng-template ngbNavContent>
+              <div class="row mt-3">
+                <!-- Évolution épargne -->
+                <div class="col-lg-8 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Évolution de l'Épargne Collectée (M FCFA)</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="evolutionEpargneOptions.series"
+                        [chart]="evolutionEpargneOptions.chart"
+                        [dataLabels]="evolutionEpargneOptions.dataLabels"
+                        [stroke]="evolutionEpargneOptions.stroke"
+                        [fill]="evolutionEpargneOptions.fill"
+                        [colors]="evolutionEpargneOptions.colors"
+                        [xaxis]="evolutionEpargneOptions.xaxis"
+                        [yaxis]="evolutionEpargneOptions.yaxis">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Produits d'épargne -->
+                <div class="col-lg-4 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Produits d'Épargne (M FCFA)</h5>
+                    </div>
+                    <div class="card-body" style="height: 400px;">
+                      <canvas baseChart
+                              [data]="produitsEpargneData"
+                              [options]="produitsEpargneOptions"
+                              [type]="produitsEpargneType">
+                      </canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Statistiques épargne -->
+                <div class="col-12">
+                  <div class="row">
+                    <div class="col-md-3 mb-3">
+                      <div class="card bg-light">
+                        <div class="card-body text-center">
+                          <h3 class="text-success mb-2">{{stats.nombreComptesEpargne | number:'1.0-0'}}</h3>
+                          <p class="text-muted mb-0">Comptes d'Épargne</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <div class="card bg-light">
+                        <div class="card-body text-center">
+                          <h3 class="text-info mb-2">{{stats.soldeMoyenEpargne | number:'1.0-0'}}</h3>
+                          <p class="text-muted mb-0">Solde Moyen (FCFA)</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <div class="card bg-light">
+                        <div class="card-body text-center">
+                          <h3 class="text-success mb-2">{{formatNumber(stats.depotsMois)}}</h3>
+                          <p class="text-muted mb-0">Dépôts ce Mois</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                      <div class="card bg-light">
+                        <div class="card-body text-center">
+                          <h3 class="text-primary mb-2">{{formatNumber(stats.totalEpargne)}}</h3>
+                          <p class="text-muted mb-0">Total Épargne</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li [ngbNavItem]="4">
+            <button ngbNavLink>
+              <i class="las la-chart-bar me-2"></i>Performance
+            </button>
+            <ng-template ngbNavContent>
+              <div class="row mt-3">
+                <!-- KPIs mensuels -->
+                <div class="col-12 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Indicateurs de Performance Mensuels</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="kpisOptions.series"
+                        [chart]="kpisOptions.chart"
+                        [stroke]="kpisOptions.stroke"
+                        [dataLabels]="kpisOptions.dataLabels"
+                        [colors]="kpisOptions.colors"
+                        [labels]="kpisOptions.labels"
+                        [yaxis]="kpisOptions.yaxis"
+                        [legend]="kpisOptions.legend">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Rentabilité par agence -->
+                <div class="col-lg-6 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">ROA par Agence (%)</h5>
+                    </div>
+                    <div class="card-body" style="height: 350px;">
+                      <canvas baseChart
+                              [data]="rentabiliteAgenceData"
+                              [options]="rentabiliteAgenceOptions"
+                              [type]="rentabiliteAgenceType">
+                      </canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Indicateurs clés -->
+                <div class="col-lg-6 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Indicateurs Clés</h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                          <span class="text-muted">Taux d'Activation Clients</span>
+                          <span class="fw-bold">{{stats.tauxActivation}}%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                          <div class="progress-bar bg-success" role="progressbar"
+                               [style.width.%]="stats.tauxActivation"></div>
+                        </div>
+                      </div>
+
+                      <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                          <span class="text-muted">Taux de Recouvrement</span>
+                          <span class="fw-bold">{{stats.tauxRecouvrement}}%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                          <div class="progress-bar bg-primary" role="progressbar"
+                               [style.width.%]="stats.tauxRecouvrement"></div>
+                        </div>
+                      </div>
+
+                      <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                          <span class="text-muted">PAR 30 (objectif < 5%)</span>
+                          <span class="fw-bold text-warning">{{stats.par30}}%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                          <div class="progress-bar bg-warning" role="progressbar"
+                               [style.width.%]="stats.par30 * 20"></div>
+                        </div>
+                      </div>
+
+                      <div class="row mt-4">
+                        <div class="col-6">
+                          <div class="text-center p-3 bg-light rounded">
+                            <h4 class="text-primary mb-1">{{stats.montantMoyenCredit | number:'1.0-0'}}</h4>
+                            <small class="text-muted">Montant Moyen Crédit</small>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="text-center p-3 bg-light rounded">
+                            <h4 class="text-success mb-1">{{stats.soldeMoyenEpargne | number:'1.0-0'}}</h4>
+                            <small class="text-muted">Solde Moyen Épargne</small>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+
+          <li [ngbNavItem]="5">
+            <button ngbNavLink>
+              <i class="las la-exclamation-triangle me-2"></i>Risques
+            </button>
+            <ng-template ngbNavContent>
+              <div class="row mt-3">
+                <!-- Alertes risques -->
+                <div class="col-12 mb-3">
+                  <div class="alert alert-warning d-flex align-items-center" role="alert">
+                    <i class="las la-exclamation-triangle fs-3 me-3"></i>
+                    <div>
+                      <strong>Attention!</strong> Le PAR 30 est à {{stats.par30}}%.
+                      {{stats.nombreCredits}} crédits nécessitent un suivi rapproché.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Évolution PAR -->
+                <div class="col-lg-7 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Évolution du Portfolio à Risque (PAR)</h5>
+                    </div>
+                    <div class="card-body">
+                      <apx-chart
+                        [series]="evolutionPAROptions.series"
+                        [chart]="evolutionPAROptions.chart"
+                        [colors]="evolutionPAROptions.colors"
+                        [dataLabels]="evolutionPAROptions.dataLabels"
+                        [stroke]="evolutionPAROptions.stroke"
+                        [xaxis]="evolutionPAROptions.xaxis"
+                        [yaxis]="evolutionPAROptions.yaxis"
+                        [legend]="evolutionPAROptions.legend">
+                      </apx-chart>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Statistiques risques -->
+                <div class="col-lg-5 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Synthèse Risques</h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                          <span class="text-muted">Crédits en Retard</span>
+                          <span class="badge bg-danger fs-6">{{formatNumber(stats.creditEnRetard)}} FCFA</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                          <span class="text-muted">Provisionnement</span>
+                          <span class="badge bg-warning fs-6">{{formatNumber(stats.provisionnement)}} FCFA</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                          <span class="text-muted">Taux de Couverture</span>
+                          <span class="badge bg-info fs-6">25%</span>
+                        </div>
+                      </div>
+
+                      <hr>
+
+                      <h6 class="mb-3">Actions Recommandées</h6>
+                      <ul class="list-unstyled">
+                        <li class="mb-2">
+                          <i class="las la-check-circle text-success me-2"></i>
+                          Relancer 45 clients avec retard < 7 jours
+                        </li>
+                        <li class="mb-2">
+                          <i class="las la-exclamation-circle text-warning me-2"></i>
+                          Visiter 23 clients avec retard > 30 jours
+                        </li>
+                        <li class="mb-2">
+                          <i class="las la-times-circle text-danger me-2"></i>
+                          Contentieux pour 8 dossiers > 90 jours
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Risque par segment -->
+                <div class="col-12 mb-3">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5 class="card-title">Qualité du Portfolio par Segment</h5>
+                    </div>
+                    <div class="card-body" style="height: 400px;">
+                      <canvas baseChart
+                              [data]="risqueSegmentData"
+                              [options]="risqueSegmentOptions"
+                              [type]="risqueSegmentType">
+                      </canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </li>
+        </ul>
+
+        <!-- Tabs Content -->
+        <div [ngbNavOutlet]="nav" class="mt-2"></div>
+      </div>
+    </div>
+  </div>
+</div>

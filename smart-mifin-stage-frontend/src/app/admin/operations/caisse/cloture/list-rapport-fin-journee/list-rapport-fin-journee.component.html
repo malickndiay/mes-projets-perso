@@ -1,0 +1,228 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">
+            Rapports de Fin de Journée (Clôture Caisse)
+          </h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Gestion des Opérations</a>
+            </li>
+            <li class="breadcrumb-item active">Rapport Fin Journée (4.04)</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Vérification et validation de la caisse quotidienne
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <!-- Le rapport est généré par la clôture de la caisse (4.02), pas manuellement ici -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Rapport (RFJ_ID)
+                </th>
+                <th scope="col" sortable="nomCaisse" (sort)="onSort($event)">
+                  Guichet Caisse
+                </th>
+                <th
+                  scope="col"
+                  sortable="rfjDateCloture"
+                  (sort)="onSort($event)"
+                >
+                  Date Clôture
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="rfjSoldeThéorique"
+                  (sort)="onSort($event)"
+                >
+                  Solde Théorique
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="rfjSoldePhysique"
+                  (sort)="onSort($event)"
+                >
+                  Solde Physique
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="rfjEcart"
+                  (sort)="onSort($event)"
+                >
+                  Écart (RFJ_ECART)
+                </th>
+                <th
+                  scope="col"
+                  sortable="rfjStatutConforme"
+                  (sort)="onSort($event)"
+                >
+                  Statut Conformité
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rapport of produits$ | async; track rapport.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ rapport?.id }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ rapport?.nomCaisse }}</span>
+                    <small class="d-block text-muted"
+                      >Validateur: {{ rapport?.nomValidateur }}</small
+                    >
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{
+                        rapport.rfjDateCloture | date: 'dd/MM/yyyy'
+                      }}</span>
+                      <small class="text-muted">{{
+                        rapport.rfjDateCloture | date: 'HH:mm'
+                      }}</small>
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold"
+                      >{{ rapport.rfjSoldeTheorique | number }} FCFA</span
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold"
+                      >{{ rapport.rfjSoldePhysique | number }} FCFA</span
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span
+                      [ngClass]="
+                        getEcartClass(
+                          rapport.rfjEcart,
+                          rapport.rfjStatutConforme
+                        )
+                      "
+                    >
+                      {{ rapport.rfjEcart | number }}
+                    </span>
+                    <small
+                      class="d-block text-danger"
+                      *ngIf="!rapport.rfjStatutConforme"
+                      >{{ rapport.rfjMotifEcart }}</small
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="
+                        getStatutConformeBadgeClass(rapport.rfjStatutConforme)
+                      "
+                    >
+                      {{
+                        rapport.rfjStatutConforme ? 'CONFORME' : 'NON CONFORME'
+                      }}
+                    </span>
+                  </td>
+                  <td class="text-end" style="min-width: 100px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="viewModel(rapport)"
+                        title="Voir Détails et Billetage"
+                      >
+                        <i class="las la-eye me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-primary"
+                          href="javascript:void(0);"
+                          ><i class="las la-chart-pie me-2"></i>Voir Analyse
+                          Billetage</a
+                        >
+                        <a
+                          class="dropdown-item text-warning"
+                          *ngIf="!rapport.rfjStatutConforme"
+                          href="javascript:void(0);"
+                          ><i class="las la-edit me-2"></i>Régulariser
+                          l'Écart</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-file-invoice-dollar"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun rapport de fin de journée trouvé pour cette
+                        période.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,126 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Calcul des Ratios Prudentiels (8.04)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Conformité & Risques</a></li>
+<li class="breadcrumb-item active">Ratios de Conformité</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Résultats des indicateurs de surveillance réglementaire</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<!-- Les ratios sont calculés automatiquement, pas d'ajout manuel standard -->
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">Réf. Calcul (RPC_ID)</th>
+<th scope="col" sortable="nomRatio" (sort)="onSort($event)">Ratio Prudentiel (RAT_ID)</th>
+<th scope="col" sortable="rpcDateCalcul" (sort)="onSort($event)">Date de Calcul</th>
+<th scope="col" class="text-end" sortable="rpcValeurCalculee" (sort)="onSort($event)">Valeur Calculée</th>
+<th scope="col" class="text-end">Seuil Réglementaire</th>
+<th scope="col" sortable="rpcStatutConforme" (sort)="onSort($event)">Statut de Conformité</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (ratio of produits$ | async; track ratio.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{ratio?.id}}</span>
+<small class="d-block text-muted">ID: {{ratio?.ratId}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{ratio?.nomRatio}}</span>
+<small class="d-block text-muted">Piste Audit: {{ratio?.rpcPisteAudit}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{ratio.rpcDateCalcul | date:'fullDate'}}</span>
+</td>
+<td class="text-end">
+<span class="fs-5">{{ratio.rpcValeurCalculee | percent:'1.2-2'}}</span>
+</td>
+<td class="text-end">
+@if (ratio.rpcSeuilMinRegle) {
+<span class="d-block">Min: {{ratio.rpcSeuilMinRegle | percent:'1.2-2'}}</span>
+}
+@if (ratio.rpcSeuilMaxRegle) {
+<span class="d-block text-danger">Max: {{ratio.rpcSeuilMaxRegle | percent:'1.2-2'}}</span>
+}
+@if (!ratio.rpcSeuilMinRegle && !ratio.rpcSeuilMaxRegle) {
+<span>N/A</span>
+}
+</td>
+<td>
+<span class="badge" [ngClass]="getStatutBadgeClass(ratio.rpcStatutConforme)">
+{{ratio?.rpcStatutConforme}}
+</span>
+<small class="d-block text-muted" *ngIf="ratio.rpcStatutConforme !== 'Conforme'">Écart: {{ratio.rpcDifferenceSeuil | percent:'1.2-2'}}</small>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="openViewModal(ratio)" title="Voir Détails & Piste d'Audit">
+<i class="las la-chart-bar me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-danger" *ngIf="ratio.rpcStatutConforme === 'Non Conforme (Violation)'" href="javascript:void(0);"><i class="las la-exclamation-triangle me-2"></i>Générer Violation (8.05)</a>
+<a class="dropdown-item text-info" href="javascript:void(0);"><i class="las la-book me-2"></i>Voir Piste d'Audit GL (6.01)</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="7">
+<div class="text-center py-5">
+<i class="las la-balance-scale" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucun calcul de ratio prudentiel n'est disponible pour cette période.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

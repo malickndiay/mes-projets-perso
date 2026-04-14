@@ -1,0 +1,218 @@
+<!-- form-action-recouvrement.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier l\'Action de Recouvrement' : 'Nouvelle Action de Recouvrement' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique de l'action de recouvrement (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de l'action</label>
+                <input type="text" class="form-control" formControlName="AcrId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Compte de prêt concerné -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Compte de prêt concerné <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CptId"
+                        [class.is-invalid]="isFieldInvalid('CptId')">
+                    <option value="">Sélectionner un compte</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="CPT001">Compte 001</option>
+                    <option value="CPT002">Compte 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CptId')">
+                    {{getErrorMessage('CptId')}}
+                </div>
+            </div>
+
+            <!-- Niveau de recouvrement appliqué -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Niveau de recouvrement <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="NivRecId"
+                        [class.is-invalid]="isFieldInvalid('NivRecId')">
+                    <option value="">Sélectionner un niveau</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="1">Niveau 1 - Rappel amiable</option>
+                    <option value="2">Niveau 2 - Relance ferme</option>
+                    <option value="3">Niveau 3 - Mise en demeure</option>
+                    <option value="4">Niveau 4 - Contentieux</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('NivRecId')">
+                    {{getErrorMessage('NivRecId')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Type d'intervention -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Type d'intervention <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="AcrType"
+                        [class.is-invalid]="isFieldInvalid('AcrType')">
+                    <option value="">Sélectionner un type</option>
+                    <option value="SMS">SMS</option>
+                    <option value="APPEL">Appel</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="VISITE_TERRAIN">Visite terrain</option>
+                    <option value="RELANCE_AUTOMATIQUE">Relance automatique</option>
+                    <option value="LETTRE_MISE_EN_DEMEURE">Lettre mise en demeure</option>
+                    <option value="AUTRE">Autre</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrType')">
+                    {{getErrorMessage('AcrType')}}
+                </div>
+            </div>
+
+            <!-- Statut de l'action -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut de l'action <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="AcrStatut"
+                        [class.is-invalid]="isFieldInvalid('AcrStatut')">
+                    <option value="">Sélectionner un statut</option>
+                    <option value="REUSSI">Réussi</option>
+                    <option value="ECHEC">Échec</option>
+                    <option value="TENTATIVE">Tentative</option>
+                    <option value="EN_COURS">En cours</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrStatut')">
+                    {{getErrorMessage('AcrStatut')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date et heure de l'exécution de l'action -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date et heure de l'action <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="AcrDateAction"
+                       [class.is-invalid]="isFieldInvalid('AcrDateAction')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrDateAction')">
+                    {{getErrorMessage('AcrDateAction')}}
+                </div>
+            </div>
+
+            <!-- Agent ayant réalisé l'action -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Agent ayant réalisé l'action <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="AcrAgentId"
+                        [class.is-invalid]="isFieldInvalid('AcrAgentId')">
+                    <option value="">Sélectionner un agent</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="1">Agent 1</option>
+                    <option value="2">Agent 2</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrAgentId')">
+                    {{getErrorMessage('AcrAgentId')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Commentaires et rapport de l'agent -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Commentaires et rapport de l'agent <span class="text-danger">*</span></label>
+                <textarea class="form-control" formControlName="AcrDescription"
+                          rows="4" placeholder="Décrivez l'action réalisée et les résultats..."
+                          [class.is-invalid]="isFieldInvalid('AcrDescription')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrDescription')">
+                    {{getErrorMessage('AcrDescription')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Coordonnées GPS (conditionnel pour visite terrain) -->
+        <div class="row mb-3" *ngIf="form.get('AcrType')?.value === 'VISITE_TERRAIN'">
+            <div class="col-12">
+                <label class="form-label">Coordonnées GPS</label>
+                <input type="text" class="form-control" formControlName="AcrGeolocalisation"
+                       placeholder="latitude,longitude"
+                       [class.is-invalid]="isFieldInvalid('AcrGeolocalisation')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrGeolocalisation')">
+                    {{getErrorMessage('AcrGeolocalisation')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Référence à une promesse de paiement obtenue -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Référence promesse de paiement</label>
+                <select class="form-select" formControlName="PpaId"
+                        [class.is-invalid]="isFieldInvalid('PpaId')">
+                    <option value="">Sélectionner une promesse</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="PPA001">Promesse 001</option>
+                    <option value="PPA002">Promesse 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PpaId')">
+                    {{getErrorMessage('PpaId')}}
+                </div>
+            </div>
+
+            <!-- Montant récupéré lors de cette action -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Montant récupéré</label>
+                <input type="number" class="form-control" formControlName="AcrMontantRecupere"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('AcrMontantRecupere')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrMontantRecupere')">
+                    {{getErrorMessage('AcrMontantRecupere')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Prochaine action planifiée -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Prochaine action planifiée</label>
+                <input type="text" class="form-control" formControlName="AcrProchaineAction"
+                       placeholder="Décrivez la prochaine action à réaliser..."
+                       [class.is-invalid]="isFieldInvalid('AcrProchaineAction')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrProchaineAction')">
+                    {{getErrorMessage('AcrProchaineAction')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date de création de l'enregistrement -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de création <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="AcrDateCreation"
+                       [class.is-invalid]="isFieldInvalid('AcrDateCreation')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrDateCreation')">
+                    {{getErrorMessage('AcrDateCreation')}}
+                </div>
+            </div>
+
+            <!-- Utilisateur ayant créé l'enregistrement -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Utilisateur créateur <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="AcrCreateurId"
+                        [class.is-invalid]="isFieldInvalid('AcrCreateurId')">
+                    <option value="">Sélectionner un utilisateur</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="1">Utilisateur 1</option>
+                    <option value="2">Utilisateur 2</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('AcrCreateurId')">
+                    {{getErrorMessage('AcrCreateurId')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

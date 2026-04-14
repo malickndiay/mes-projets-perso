@@ -1,0 +1,129 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Gestion des Congés et Absences (7.02)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Ressources Humaines</a></li>
+<li class="breadcrumb-item active">Demandes de Congé</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Suivi des demandes en cours et historique</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<button
+type="button"
+class="btn btn-primary btn-sm"
+(click)="openAddModal('lg')">
+<i class="las la-plus me-1"></i> Nouvelle Demande
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">Réf. Demande</th>
+<th scope="col" sortable="nomEmploye" (sort)="onSort($event)">Employé (PER_ID)</th>
+<th scope="col" sortable="nomTypeConge" (sort)="onSort($event)">Type de Congé</th>
+<th scope="col" sortable="cgaDateDebut" (sort)="onSort($event)">Période Demandée</th>
+<th scope="col" class="text-end" sortable="cgaNombreJours" (sort)="onSort($event)">Jours Demandés</th>
+<th scope="col" class="text-end" sortable="cgaSoldeDisponible" (sort)="onSort($event)">Solde Disponible</th>
+<th scope="col" sortable="cgaStatut" (sort)="onSort($event)">Statut</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (conge of produits$ | async; track conge.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{conge?.id}}</span>
+</td>
+<td>
+<span class="fw-semibold">{{conge?.nomEmploye}}</span>
+<small class="d-block text-muted">ID: {{conge?.perId}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{conge?.nomTypeConge}}</span>
+</td>
+<td>
+<div class="d-flex flex-column">
+<span class="fw-semibold">{{conge.cgaDateDebut | date:'dd/MM/yyyy'}} au {{conge.cgaDateFin | date:'dd/MM/yyyy'}}</span>
+</div>
+</td>
+<td class="text-end">
+<span class="fw-semibold">{{conge.cgaNombreJours | number:'1.1-1'}}</span>
+</td>
+<td class="text-end">
+<span class="fw-semibold">{{conge.cgaSoldeDisponible | number:'1.1-1'}} Jours</span>
+</td>
+<td>
+<span class="badge" [ngClass]="getStatutBadgeClass(conge.cgaStatut)">
+{{conge?.cgaStatut}}
+</span>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="viewModel(conge)" title="Traiter la Demande">
+<i class="las la-eye me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-success" *ngIf="conge.cgaStatut === 'Soumis'" href="javascript:void(0);"><i class="las la-check-circle me-2"></i>Approuver</a>
+<a class="dropdown-item text-danger" *ngIf="conge.cgaStatut === 'Soumis'" href="javascript:void(0);"><i class="las la-times-circle me-2"></i>Refuser</a>
+<div class="dropdown-divider"></div>
+<a class="dropdown-item text-secondary" *ngIf="conge.cgaStatut === 'Soumis' || conge.cgaStatut === 'Approuvé'" href="javascript:void(0);"><i class="las la-trash-alt me-2"></i>Annuler la demande</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="8">
+<div class="text-center py-5">
+<i class="las la-plane-departure" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucune demande de congé enregistrée.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

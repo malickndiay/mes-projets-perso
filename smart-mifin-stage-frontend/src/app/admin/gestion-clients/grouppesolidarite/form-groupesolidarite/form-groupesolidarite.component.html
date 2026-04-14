@@ -1,0 +1,121 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Groupe Solidaire' : 'Nouveau Groupe Solidaire' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- ID Groupe (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">ID Groupe</label>
+                <input type="text" class="form-control" formControlName="GroupeId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Nom du Groupe -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nom du Groupe <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="Nom du groupe solidaire"
+                       formControlName="NomGroupe"
+                       [class.is-invalid]="isFieldInvalid('NomGroupe')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('NomGroupe')">
+                    {{getErrorMessage('NomGroupe')}}
+                </div>
+            </div>
+
+            <!-- Date de création -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de création <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="DateCreation"
+                       [class.is-invalid]="isFieldInvalid('DateCreation')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DateCreation')">
+                    {{getErrorMessage('DateCreation')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Responsable du groupe -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Responsable du groupe <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="ResponsableGroupe"
+                        [class.is-invalid]="isFieldInvalid('ResponsableGroupe')">
+                    <option [value]="null">Sélectionner un responsable...</option>
+                    <option *ngFor="let resp of responsables" [value]="resp.id">
+                        {{resp.nom}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ResponsableGroupe')">
+                    {{getErrorMessage('ResponsableGroupe')}}
+                </div>
+            </div>
+
+            <!-- Nombre de membres -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nombre de membres</label>
+                <input type="number" class="form-control" placeholder="0" min="1" max="1000"
+                       formControlName="NombreMembres"
+                       [class.is-invalid]="isFieldInvalid('NombreMembres')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('NombreMembres')">
+                    {{getErrorMessage('NombreMembres')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Statut du groupe -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut du groupe <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="StatutGroupe"
+                        [class.is-invalid]="isFieldInvalid('StatutGroupe')">
+                    <option *ngFor="let statut of statuts" [value]="statut.code">
+                        {{statut.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('StatutGroupe')">
+                    {{getErrorMessage('StatutGroupe')}}
+                </div>
+            </div>
+
+            <!-- Zone d'intervention -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Zone d'intervention</label>
+                <input type="text" class="form-control" placeholder="Zone géographique d'intervention"
+                       formControlName="ZoneIntervention"
+                       [class.is-invalid]="isFieldInvalid('ZoneIntervention')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ZoneIntervention')">
+                    {{getErrorMessage('ZoneIntervention')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Commentaires -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Commentaires</label>
+                <textarea class="form-control"
+                          placeholder="Commentaires sur le groupe..."
+                          formControlName="Commentaires"
+                          rows="4"
+                          [class.is-invalid]="isFieldInvalid('Commentaires')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('Commentaires')">
+                    {{getErrorMessage('Commentaires')}}
+                </div>
+                <small class="form-text text-muted">
+                    {{ form.get('Commentaires')?.value?.length || 0 }}/500 caractères
+                </small>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

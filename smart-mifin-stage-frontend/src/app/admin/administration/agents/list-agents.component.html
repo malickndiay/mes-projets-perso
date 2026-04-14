@@ -1,0 +1,152 @@
+<div class="container-fluid">
+  <!-- En-tête -->
+  <div class="row mb-3 align-items-center">
+    <div class="col">
+      <h4 class="page-title mb-0">Agents</h4>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/">Accueil</a></li>
+          <li class="breadcrumb-item"><a>Administration</a></li>
+          <li class="breadcrumb-item active">Agents</li>
+        </ol>
+      </nav>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary" (click)="openModal(agentModal)">
+        <i class="las la-plus me-1"></i> Nouvel Agent
+      </button>
+    </div>
+  </div>
+
+  <!-- Carte liste -->
+  <div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2">
+      <div class="input-group" style="max-width:300px">
+        <input type="text" class="form-control" placeholder="Rechercher..." [(ngModel)]="search" (keyup.enter)="onSearch()" />
+        <button class="btn btn-outline-secondary" (click)="onSearch()">
+          <i class="las la-search"></i>
+        </button>
+      </div>
+      <small class="text-muted">{{ totalElements }} agent(s)</small>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-centered mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>NOM</th>
+              <th>MATRICULE</th>
+              <th>DIRECTION</th>
+              <th>TÉLÉPHONE</th>
+              <th>EMAIL</th>
+              <th class="text-center">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading) {
+              <tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span></td></tr>
+            } @else if (agents.length === 0) {
+              <tr><td colspan="6" class="text-center py-4 text-muted">Aucun agent trouvé</td></tr>
+            } @else {
+              @for (agent of agents; track agent.id) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img [src]="agent.src || 'assets/images/users/avatar-1.jpg'"
+                           class="rounded-circle"
+                           width="36" height="36"
+                           style="object-fit:cover"
+                           onerror="this.src='assets/images/users/avatar-1.jpg'" />
+                      <div>
+                        <div class="fw-semibold">{{ agent.nom }} {{ agent.prenom }}</div>
+                        <small class="text-muted">{{ agent.fonction?.libelle }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ agent.matricule || '—' }}</td>
+                  <td>{{ agent.unite?.nom || '—' }}</td>
+                  <td>{{ agent.telephone || '—' }}</td>
+                  <td>{{ agent.email || '—' }}</td>
+                  <td class="text-center">
+                    <button class="btn btn-sm btn-soft-primary me-1" (click)="openModal(agentModal, agent)" title="Modifier">
+                      <i class="las la-pen"></i>
+                    </button>
+                    <button class="btn btn-sm btn-soft-danger" (click)="confirmDelete(deleteModal, agent)" title="Supprimer">
+                      <i class="las la-trash-alt"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    @if (totalElements > size) {
+      <div class="card-footer d-flex justify-content-end">
+        <ngb-pagination
+          [collectionSize]="totalElements"
+          [(page)]="page"
+          [pageSize]="size"
+          [maxSize]="5"
+          (pageChange)="onPageChange($event)"
+        />
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal agent -->
+<ng-template #agentModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ selectedAgent?.id ? 'Modifier' : 'Nouvel' }} Agent</h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nom <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="selectedAgent!.nom" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Prénom <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="selectedAgent!.prenom" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Matricule</label>
+        <input type="text" class="form-control" [(ngModel)]="selectedAgent!.matricule" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Téléphone</label>
+        <input type="text" class="form-control" [(ngModel)]="selectedAgent!.telephone" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" [(ngModel)]="selectedAgent!.email" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Adresse</label>
+        <input type="text" class="form-control" [(ngModel)]="selectedAgent!.adresse" />
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    <button type="button" class="btn btn-primary" (click)="save(modal)">Enregistrer</button>
+  </div>
+</ng-template>
+
+<!-- Modal suppression -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-header border-0">
+    <h5 class="modal-title text-danger"><i class="las la-exclamation-triangle me-2"></i>Confirmation</h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body text-center">
+    <p>Voulez-vous vraiment supprimer l'agent <strong>{{ selectedAgent?.nom }} {{ selectedAgent?.prenom }}</strong> ?</p>
+  </div>
+  <div class="modal-footer border-0">
+    <button class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    <button class="btn btn-danger" (click)="modal.close()">Supprimer</button>
+  </div>
+</ng-template>

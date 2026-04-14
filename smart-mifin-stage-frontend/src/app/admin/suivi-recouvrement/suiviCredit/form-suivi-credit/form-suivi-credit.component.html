@@ -1,0 +1,173 @@
+<!-- form-suivi-credit-mens.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Suivi Crédit' : 'Nouveau Suivi Crédit' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique de l'enregistrement de suivi (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant du suivi</label>
+                <input type="text" class="form-control" formControlName="ScmId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Compte de prêt concerné -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Compte de prêt concerné <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CptId"
+                        [class.is-invalid]="isFieldInvalid('CptId')">
+                    <option value="">Sélectionner un compte</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="CPT001">Compte 001</option>
+                    <option value="CPT002">Compte 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CptId')">
+                    {{getErrorMessage('CptId')}}
+                </div>
+            </div>
+
+            <!-- Date d'exécution du calcul de suivi -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date du suivi <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="ScmDateSuivi"
+                       [class.is-invalid]="isFieldInvalid('ScmDateSuivi')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmDateSuivi')">
+                    {{getErrorMessage('ScmDateSuivi')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Classification du risque -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Classification du risque <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="ClrId"
+                        [class.is-invalid]="isFieldInvalid('ClrId')">
+                    <option value="">Sélectionner une classification</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="1">Standard</option>
+                    <option value="2">Sous surveillance</option>
+                    <option value="3">Douteux</option>
+                    <option value="4">Perte</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ClrId')">
+                    {{getErrorMessage('ClrId')}}
+                </div>
+            </div>
+
+            <!-- Nombre de jours de retard de paiement (PAR) -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Jours de retard (PAR) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="ScmJoursRetard"
+                       min="0" placeholder="0"
+                       [class.is-invalid]="isFieldInvalid('ScmJoursRetard')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmJoursRetard')">
+                    {{getErrorMessage('ScmJoursRetard')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Solde principal restant dû -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Solde principal dû <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="ScmSoldeDu"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('ScmSoldeDu')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmSoldeDu')">
+                    {{getErrorMessage('ScmSoldeDu')}}
+                </div>
+            </div>
+
+            <!-- Montant du principal en retard de paiement -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Principal en retard <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="ScmImpayePrincipal"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('ScmImpayePrincipal')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmImpayePrincipal')">
+                    {{getErrorMessage('ScmImpayePrincipal')}}
+                </div>
+            </div>
+
+            <!-- Montant des intérêts et frais en retard -->
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Intérêts en retard <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="ScmImpayeInteret"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('ScmImpayeInteret')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmImpayeInteret')">
+                    {{getErrorMessage('ScmImpayeInteret')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Ratio (Valeur garantie / Solde dû) -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Ratio couverture garantie</label>
+                <input type="number" class="form-control" formControlName="ScmTauxCouvertureGarantie"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('ScmTauxCouvertureGarantie')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmTauxCouvertureGarantie')">
+                    {{getErrorMessage('ScmTauxCouvertureGarantie')}}
+                </div>
+                <small class="form-text text-muted">Valeur garantie / Solde dû</small>
+            </div>
+
+            <!-- Référence à la dernière provision calculée -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Référence provision</label>
+                <select class="form-select" formControlName="ProvId"
+                        [class.is-invalid]="isFieldInvalid('ProvId')">
+                    <option value="">Sélectionner une provision</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="PROV001">Provision 001</option>
+                    <option value="PROV002">Provision 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ProvId')">
+                    {{getErrorMessage('ProvId')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date du dernier paiement effectif -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date dernier paiement</label>
+                <input type="date" class="form-control" formControlName="ScmDateDernierPaiement"
+                       [class.is-invalid]="isFieldInvalid('ScmDateDernierPaiement')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmDateDernierPaiement')">
+                    {{getErrorMessage('ScmDateDernierPaiement')}}
+                </div>
+            </div>
+
+            <!-- Prêt basculé en contentieux -->
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" type="checkbox" formControlName="ScmStatutContentieux"
+                           id="ScmStatutContentieux">
+                    <label class="form-check-label" for="ScmStatutContentieux">
+                        Prêt en contentieux
+                    </label>
+                </div>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ScmStatutContentieux')">
+                    {{getErrorMessage('ScmStatutContentieux')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

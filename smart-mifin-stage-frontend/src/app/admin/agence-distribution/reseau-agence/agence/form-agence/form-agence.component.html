@@ -1,0 +1,242 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Nom de l'Agence</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Siège Central Dakar"
+          formControlName="nom"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Code Interne</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="DKR01"
+          formControlName="code"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Création / Modification d'Agence (12.01)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom Commercial (AGE_NOM) <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Agence Thiès Sud"
+          formControlName="nom"
+          [class.is-invalid]="isFieldInvalid('nom')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+          {{ getErrorMessage('nom') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Code Interne (AGE_CODE) <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="TIE01"
+          formControlName="code"
+          [class.is-invalid]="isFieldInvalid('code')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('code')">
+          {{ getErrorMessage('code') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type de Point Service (TPS_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="tpsId"
+          [class.is-invalid]="isFieldInvalid('tpsId')"
+        >
+          <option *ngFor="let type of typesPointsService" [value]="type.id">
+            {{ type.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >Adresse Complète (AGE_ADRESSE_COMPLETE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Avenue du Sénégal, Thiès"
+          formControlName="adresseComplete"
+          [class.is-invalid]="isFieldInvalid('adresseComplete')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('adresseComplete')">
+          {{ getErrorMessage('adresseComplete') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Coordonnées GPS (AGE_GEOLOCALISATION)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="14.796, -16.924"
+          formControlName="geolocalisation"
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Gestion Opérationnelle et Administrative
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date d'Ouverture (AGE_DATE_OUVERTURE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="dateOuverture"
+          [class.is-invalid]="isFieldInvalid('dateOuverture')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateOuverture')">
+          {{ getErrorMessage('dateOuverture') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut Opérationnel (AGE_STATUT)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="statut"
+          [class.is-invalid]="isFieldInvalid('statut')"
+        >
+          <option *ngFor="let statut of statuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Directeur de l'Agence (AGE_DIRECTEUR_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="directeurId"
+          [class.is-invalid]="isFieldInvalid('directeurId')"
+        >
+          <option [value]="null">Sélectionner un directeur...</option>
+          <option *ngFor="let directeur of directeurs" [value]="directeur.id">
+            {{ directeur.nom }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('directeurId')">
+          {{ getErrorMessage('directeurId') }}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Compte Bancaire de Rapprochement
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="BNQ002-TIE"
+          formControlName="compteBancaire"
+          [class.is-invalid]="isFieldInvalid('compteBancaire')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('compteBancaire')">
+          {{ getErrorMessage('compteBancaire') }}
+        </div>
+        <small class="text-muted"
+          >AGE_COMPTE_BANCAIRE (pour déléguer le cash).</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Zone Géographique de Couverture
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Région de Thiès / Zone Banlieue Est"
+          formControlName="zoneGéographique"
+          [class.is-invalid]="isFieldInvalid('zoneGéographique')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('zoneGéographique')"
+        >
+          {{ getErrorMessage('zoneGéographique') }}
+        </div>
+        <small class="text-muted"
+          >AGE_ZONE_GÉOGRAPHIQUE (pour le reporting analytique).</small
+        >
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? "Mettre à jour l'Agence" : "Enregistrer l'Agence" }}
+      </button>
+    </div>
+  </form>
+</section>

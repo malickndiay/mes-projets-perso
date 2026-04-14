@@ -1,0 +1,139 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Fiches Personnel et Contrats (7.01)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Ressources Humaines</a></li>
+<li class="breadcrumb-item active">Administration du Personnel</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Registre des employés de l'IMF</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<button
+type="button"
+class="btn btn-primary btn-sm"
+(click)="openAddModal('xl')">
+<i class="las la-plus me-1"></i> Nouvel Employé
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">ID (PER_ID)</th>
+<th scope="col" sortable="nom" (sort)="onSort($event)">Nom & Prénoms</th>
+<th scope="col" sortable="nomPoste" (sort)="onSort($event)">Poste & Agence</th>
+<th scope="col" class="text-end" sortable="salaireBase" (sort)="onSort($event)">Salaire de Base</th>
+<th scope="col" sortable="dateEmbauche" (sort)="onSort($event)">Date d'Embauche</th>
+<th scope="col" sortable="statut" (sort)="onSort($event)">Statut</th>
+<th scope="col" sortable="pepStatut" (sort)="onSort($event)">PEP/LBCFT</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (agent of produits$ | async; track agent.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{agent?.id}}</span>
+<small class="d-block text-muted">{{agent?.roleSysteme}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{agent?.nom}} {{agent?.prenom}}</span>
+<small class="d-block text-muted">{{agent?.emailPro}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{agent?.nomPoste}} (POS_ID {{agent?.posId}})</span>
+<small class="d-block text-info">{{agent?.nomAgence}}</small>
+</td>
+<td class="text-end">
+<span class="fw-semibold">{{agent.salaireBase | number}} FCFA</span>
+<small class="d-block text-muted">{{agent?.nomTypeContrat}}</small>
+</td>
+<td>
+<div class="d-flex flex-column">
+<span class="fw-semibold">{{agent.dateEmbauche | date:'dd/MM/yyyy'}}</span>
+<small class="text-danger" *ngIf="agent.dateFinContrat">Fin: {{agent.dateFinContrat | date:'shortDate'}}</small>
+</div>
+</td>
+<td>
+<span class="badge" [ngClass]="getStatutBadgeClass(agent.statut)">
+{{agent?.statut}}
+</span>
+</td>
+<td>
+<span class="badge {{agent.pepStatut ? 'bg-danger' : 'bg-primary'}}">
+{{agent.pepStatut ? 'PEP/Vigilance' : 'Non PEP'}}
+</span>
+<small class="d-block text-muted">Formation LBC/FT:</small>
+<span class="badge" [ngClass]="getLBCFTStatus(agent.lbcftFormationDate)">
+{{agent.lbcftFormationDate ? (agent.lbcftFormationDate | date:'MM/yy') : 'N/A'}}
+</span>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="openEditModal(agent)" title="Voir/Modifier la Fiche">
+<i class="las la-edit me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-info" href="javascript:void(0);"><i class="las la-history me-2"></i>Historique de Paie (7.03)</a>
+<a class="dropdown-item text-warning" href="javascript:void(0);"><i class="las la-chart-bar me-2"></i>Objectifs de Performance (7.06)</a>
+<div class="dropdown-divider"></div>
+<a class="dropdown-item text-danger" href="javascript:void(0);"><i class="las la-door-open me-2"></i>Clôturer Contrat</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="8">
+<div class="text-center py-5">
+<i class="las la-users-cog" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucun agent enregistré dans le système RH.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

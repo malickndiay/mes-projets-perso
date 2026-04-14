@@ -1,0 +1,234 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Client (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="CLI001"
+          formControlName="cliId"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Typologie Déclencheur (P.30)</label>
+        <select class="form-select form-select-lg" formControlName="typLbcId">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let typo of typologies" [value]="typo.id">
+            {{ typo.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="alrStatut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsAlerte" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-danger border-bottom pb-2">
+          Alerte LBC/FT N° {{ modelData?.id }} - Détails
+        </h5>
+      </div>
+    </div>
+
+    <!-- Section d'Information sur l'Alerte (Lecture Seule) -->
+    <div class="row bg-light p-3 mb-4 rounded">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Client Concerné</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="modelData?.nomClient + ' (' + modelData?.cliId + ')'"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Détection</label>
+        <input
+          type="text"
+          class="form-control"
+          formControlName="alrDateHeure"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Niveau de Risque Inhérent</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="modelData?.alrNiveauRisque"
+          readonly
+        />
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label">Typologie Déclencheur</label>
+        <textarea
+          class="form-control"
+          rows="2"
+          [value]="modelData?.nomTypologie"
+          readonly
+        ></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label"
+          >Description Factuelle de l'Activité (ALR_DESCRIPTION)</label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="alrDescription"
+          readonly
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Section Enquête et Décision (Édition) -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-warning border-bottom pb-2">
+          Gestion de l'Enquête et Décision (8.01 / 8.02)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agent LBC/FT Assigné <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="alrAgentConformiteId"
+          [class.is-invalid]="isFieldInvalid('alrAgentConformiteId')"
+        >
+          <option [value]="null">Sélectionner un agent...</option>
+          <option *ngFor="let agent of agentsConformite" [value]="agent.id">
+            {{ agent.nom }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('alrAgentConformiteId')"
+        >
+          {{ getErrorMessage('alrAgentConformiteId') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut de l'Alerte (ALR_STATUT)
+          <small style="color: red">*</small></label
+        >
+        <select class="form-select form-select-lg" formControlName="alrStatut">
+          <option *ngFor="let statut of statutsAlerte" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Niveau de Risque Résiduel</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="alrNiveauRisque"
+          [class.is-invalid]="isFieldInvalid('alrNiveauRisque')"
+        >
+          <option *ngFor="let niveau of niveauxRisque" [value]="niveau">
+            {{ niveau }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    @if (
+      form.get('alrStatut')?.value?.includes('Clôturée') ||
+      form.get('alrStatut')?.value?.includes('Faux Positif')
+    ) {
+      <div class="row mt-3 p-3 border rounded border-warning">
+        <div class="col-md-6 col-sm-12 mb-3">
+          <label class="form-label"
+            >Action/Décision Finale (DEC_LBC_ACTION)
+            <small style="color: red">*</small></label
+          >
+          <select
+            class="form-select form-select-lg"
+            formControlName="decisionAction"
+            [class.is-invalid]="isFieldInvalid('decisionAction')"
+          >
+            <option [value]="null">Choisir la décision...</option>
+            <option *ngFor="let action of decisionsPossibles" [value]="action">
+              {{ action }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-6 col-sm-12 mb-3">
+          <label class="form-label">Déclaration de Soupçon (DS) Émise ?</label>
+          <select
+            class="form-select form-select-lg"
+            formControlName="declarationDS"
+          >
+            <option [value]="false">NON</option>
+            <option [value]="true">OUI</option>
+          </select>
+          <small class="text-danger"
+            >Si OUI, une référence (DEC_LBC_REF_DS) est générée dans
+            C.8.02.</small
+          >
+        </div>
+        <div class="col-12 mb-3">
+          <label class="form-label"
+            >Justification Détaillée de l'Enquête (DEC_LBC_JUSTIFICATION)
+            <small style="color: red">*</small></label
+          >
+          <textarea
+            class="form-control"
+            rows="4"
+            formControlName="justificationEnquete"
+            [class.is-invalid]="isFieldInvalid('justificationEnquete')"
+          ></textarea>
+          <div
+            class="invalid-feedback"
+            *ngIf="isFieldInvalid('justificationEnquete')"
+          >
+            {{ getErrorMessage('justificationEnquete') }}
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-warning"
+        [disabled]="form.invalid && !isEditMode"
+        (click)="save()"
+      >
+        {{
+          modelData?.alrStatut?.includes('Clôturée')
+            ? 'Voir Décision (Lecture Seule)'
+            : 'Enregistrer le Suivi / Clôturer'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

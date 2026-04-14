@@ -1,0 +1,120 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Période de Paie</label>
+<input type="month" class="form-control form-control-lg" formControlName="fipPeriode" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="fipStatut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Bulletin de Paie N° {{modelData?.id}} ({{getEmployeNom(modelData?.perId)}} - {{modelData?.fipPeriode | date:'MMMM yyyy'}})</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Statut (FIP_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="fipStatut"
+[class.is-invalid]="isFieldInvalid('fipStatut')">
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('fipStatut')">
+{{getErrorMessage('fipStatut')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Date de Paiement (FIP_DATE_PAIEMENT) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="fipDatePaiement" [class.is-invalid]="isFieldInvalid('fipDatePaiement')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('fipDatePaiement')">
+{{getErrorMessage('fipDatePaiement')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Référence Fichier PDF (FIP_FICHIER_PAIE)</label>
+<input type="text" class="form-control form-control-lg bg-light" formControlName="fipFichierPaie" readonly />
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Synthèse Financière (FCFA)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Salaire Brut Total (FIP_SALAIRE_BRUT)</label>
+<input type="number" class="form-control form-control-lg fw-bold bg-light" formControlName="fipSalaireBrut" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Total Retenues (FIP_TOTAL_RETENUES)</label>
+<input type="number" class="form-control form-control-lg fw-bold text-danger bg-light" formControlName="fipTotalRetenues" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Net à Payer (FIP_SALAIRE_NET_A_PAYER)</label>
+<input type="number" class="form-control form-control-lg fw-bold fs-5 text-success bg-light" formControlName="fipSalaireNetAPayer" readonly />
+</div>
+</div>
+<div class="row mt-3">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Total Charges Patronales (FIP_TOTAL_CHARGES_PATRONALES)</label>
+<input type="number" class="form-control form-control-lg bg-light" formControlName="fipTotalChargesPatronales" readonly />
+<small class="text-muted">Charges employeur (compte 645/647), pour l'audit financier.</small>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Ventilation Détaillée des Composantes (7.04. DETAIL_FICHE_PAIE)</h5>
+<div class="table-responsive">
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr class="table-light">
+                <th>Rubrique (P.27)</th>
+                <th>Type</th>
+                <th class="text-end">Montant (FCFA)</th>
+                <th>Base de Calcul</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (detail of detailPaieMock; track detail.nom) {
+            <tr>
+                <td>{{detail.nom}}</td>
+                <td><span class="badge" [ngClass]="detail.type === 'Gain' ? 'bg-success' : 'bg-danger'">{{detail.type}}</span></td>
+                <td class="text-end fw-semibold">{{detail.montant | number}}</td>
+                <td><small>{{detail.base}}</small></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<small class="text-muted">Cette section est alimentée par la classe 7.04 DFP_ID [3, 4].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode && modelData?.fipStatut === 'Calculé' ? 'Valider le Bulletin' : 'Mettre à jour le Statut' }}
+</button>
+</div>
+</form>
+</section>

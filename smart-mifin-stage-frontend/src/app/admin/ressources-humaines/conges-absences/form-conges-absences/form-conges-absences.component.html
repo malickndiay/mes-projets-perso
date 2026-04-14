@@ -1,0 +1,123 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Congé</label>
+<select class="form-select form-select-lg" formControlName="typCgeId">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesConges" [value]="type.id">{{type.nom}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="cgaStatut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Demande de Congé (7.02)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Employé Concerné (PER_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="perId"
+[class.is-invalid]="isFieldInvalid('perId')">
+<option [value]="null">Sélectionner l'employé...</option>
+<option *ngFor="let employe of employes" [value]="employe.id">{{employe.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('perId')">
+{{getErrorMessage('perId')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Type de Congé (TYP_CGE_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="typCgeId"
+[class.is-invalid]="isFieldInvalid('typCgeId')">
+<option [value]="null">Sélectionner le type...</option>
+<option *ngFor="let type of typesConges" [value]="type.id">{{type.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('typCgeId')">
+{{getErrorMessage('typCgeId')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Période et Calcul</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Début (CGA_DATE_DEBUT) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="cgaDateDebut" [class.is-invalid]="isFieldInvalid('cgaDateDebut')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('cgaDateDebut')">
+{{getErrorMessage('cgaDateDebut')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Fin (CGA_DATE_FIN) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="cgaDateFin" [class.is-invalid]="isFieldInvalid('cgaDateFin')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('cgaDateFin')">
+{{getErrorMessage('cgaDateFin')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Jours Demandés (Calculé)</label>
+<input type="number" class="form-control form-control-lg bg-light" formControlName="cgaNombreJours" readonly />
+<small class="text-muted">Jours ouvrables pris.</small>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Solde Disponible (Avant soumission)</label>
+<input type="number" class="form-control form-control-lg bg-light" formControlName="cgaSoldeDisponible" readonly />
+<small class="text-muted">Solde accumulé au moment de la demande (CGA_SOLDE_DISPONIBLE).</small>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Statut Actuel</label>
+<select class="form-select form-select-lg" formControlName="cgaStatut">
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row mt-4" *ngIf="isEditMode">
+<div class="col-12">
+<h5 class="text-warning border-bottom pb-2">Approbation (Workflow RH)</h5>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Approbateur (CGA_UTILISATEUR_APPROBATEUR)</label>
+<select class="form-select form-select-lg" formControlName="cgaUtilisateurApprobateur">
+<option [value]="null">Aucun</option>
+<option *ngFor="let approbateur of approbateurs" [value]="approbateur.id">{{approbateur.nom}}</option>
+</select>
+<small class="text-muted">Supérieur hiérarchique ayant validé la demande [3].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid && !isEditMode" (click)="save()">
+{{ isEditMode ? 'Mettre à jour le Statut' : 'Soumettre la Demande' }}
+</button>
+</div>
+</form>
+</section>

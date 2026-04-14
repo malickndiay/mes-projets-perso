@@ -1,0 +1,82 @@
+.card {
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.nav-tabs {
+  border-bottom: 2px solid #e5e7eb;
+
+  .nav-link {
+    border: none;
+    color: #6b7280;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+
+    &:hover {
+      color: #22c55e;
+      border-bottom: 2px solid #22c55e;
+    }
+
+    &.active {
+      color: #22c55e;
+      background-color: transparent;
+      border-bottom: 2px solid #22c55e;
+    }
+  }
+}
+
+.table {
+  font-size: 0.9rem;
+
+  thead th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+  }
+
+  tbody tr:hover {
+    background-color: #f9fafb;
+  }
+
+  tfoot td {
+    background-color: #f3f4f6;
+  }
+}
+
+.text-orange {
+  color: #f59e0b;
+}
+
+// Impression
+@media print {
+  .btn, .nav-tabs, .card-header button {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #dee2e6;
+  }
+
+  .table {
+    font-size: 0.75rem;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .nav-tabs .nav-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .btn-sm {
+    font-size: 0.75rem;
+  }
+}

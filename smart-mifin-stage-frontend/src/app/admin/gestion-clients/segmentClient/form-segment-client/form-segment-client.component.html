@@ -1,0 +1,111 @@
+<!-- form-segment-client.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Segment Client' : 'Nouveau Segment Client' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- ID Segment (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">ID Segment</label>
+                <input type="text" class="form-control" formControlName="SegId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Code Segment -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Code Segment <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="SEG001"
+                       formControlName="CodeSegment"
+                       [class.is-invalid]="isFieldInvalid('CodeSegment')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CodeSegment')">
+                    {{getErrorMessage('CodeSegment')}}
+                </div>
+                <small class="form-text text-muted">Code unique du segment (lettres majuscules et chiffres)</small>
+            </div>
+
+            <!-- Libellé Segment -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Libellé Segment <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" placeholder="Libellé du segment"
+                       formControlName="LibelleSegment"
+                       [class.is-invalid]="isFieldInvalid('LibelleSegment')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('LibelleSegment')">
+                    {{getErrorMessage('LibelleSegment')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Critère de segmentation -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Critère de segmentation <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CritereSegmentation"
+                        [class.is-invalid]="isFieldInvalid('CritereSegmentation')">
+                    <option *ngFor="let critere of criteresSegmentation" [value]="critere.code">
+                        {{critere.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CritereSegmentation')">
+                    {{getErrorMessage('CritereSegmentation')}}
+                </div>
+            </div>
+
+            <!-- Statut -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="StatutSegment"
+                        [class.is-invalid]="isFieldInvalid('StatutSegment')">
+                    <option *ngFor="let statut of statuts" [value]="statut.code">
+                        {{statut.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('StatutSegment')">
+                    {{getErrorMessage('StatutSegment')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Date de création -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Date de création</label>
+                <input type="date" class="form-control" formControlName="DateCreation"
+                       [class.is-invalid]="isFieldInvalid('DateCreation')" readonly />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DateCreation')">
+                    {{getErrorMessage('DateCreation')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea class="form-control"
+                          placeholder="Description du segment client..."
+                          formControlName="DescriptionSegment"
+                          rows="4"
+                          [class.is-invalid]="isFieldInvalid('DescriptionSegment')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DescriptionSegment')">
+                    {{getErrorMessage('DescriptionSegment')}}
+                </div>
+                <small class="form-text text-muted">
+                    {{ form.get('DescriptionSegment')?.value?.length || 0 }}/500 caractères
+                </small>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

@@ -1,0 +1,211 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">
+            Gestion des Incidents Majeurs (PCA/PRA - 8.07)
+          </h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Conformité & Risques</a>
+            </li>
+            <li class="breadcrumb-item active">Incidents & Continuité</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Suivi des événements d'interruption, de fraude ou de violation
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="openAddModal('xl')"
+              >
+                <i class="las la-bomb me-1"></i> Déclarer Nouvel Incident
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. (INC_ID)
+                </th>
+                <th
+                  scope="col"
+                  sortable="creDomaineRisque"
+                  (sort)="onSort($event)"
+                >
+                  Domaine & Scénario Source (8.06)
+                </th>
+                <th scope="col" sortable="incDateDébut" (sort)="onSort($event)">
+                  Période d'Interruption
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="incImpactFinancier"
+                  (sort)="onSort($event)"
+                >
+                  Impact Financier
+                </th>
+                <th
+                  scope="col"
+                  sortable="incRTOAtteint"
+                  (sort)="onSort($event)"
+                >
+                  RTO Atteint (PCA)
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (incident of produits$ | async; track incident.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ incident?.id }}</span>
+                    @if (incident.incDeclarationAutorite) {
+                      <span class="badge bg-danger ms-2"
+                        >Déclaré à l'Autorité</span
+                      >
+                    }
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      incident?.creDomaineRisque
+                    }}</span>
+                    <small class="d-block text-muted"
+                      >Scénario (CRE_ID): {{ incident.creId }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      incident.incDateDebut | date: 'short'
+                    }}</span>
+                    <small class="d-block text-muted"
+                      >Durée :
+                      {{
+                        calculateDuration(
+                          incident.incDateDebut,
+                          incident.incDateFin
+                        )
+                      }}</small
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span
+                      class="fw-bold"
+                      [ngClass]="getImpactClass(incident.incImpactFinancier)"
+                    >
+                      {{ incident.incImpactFinancier | number }} FCFA
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge fs-6"
+                      [ngClass]="getRtoStatusClass(incident.incRTOAtteint)"
+                    >
+                      {{ incident.incRTOAtteint ? 'OUI' : 'NON' }}
+                    </span>
+                    <small
+                      class="d-block text-muted"
+                      *ngIf="incident.incRPOAtteint"
+                      >RPO:
+                      {{ incident.incRPOAtteint ? 'Atteint' : 'Manqué' }}</small
+                    >
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openEditModal(incident)"
+                        title="Voir Rapport Post-Mortem"
+                      >
+                        <i class="las la-clipboard-list me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-warning"
+                          (click)="openEditModal(incident)"
+                          href="javascript:void(0);"
+                          ><i class="las la-file-contract me-2"></i>Rapport
+                          Post-Mortem</a
+                        >
+                        <a
+                          class="dropdown-item text-info"
+                          href="javascript:void(0);"
+                          ><i class="las la-map-marker me-2"></i>Voir Risque
+                          Associé (8.06)</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-exclamation-circle"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun incident majeur n'est enregistré pour le moment.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

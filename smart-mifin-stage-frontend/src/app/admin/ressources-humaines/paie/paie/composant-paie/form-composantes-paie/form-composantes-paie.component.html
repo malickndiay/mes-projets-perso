@@ -1,0 +1,106 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Libellé (Nom)</label>
+<input type="text" class="form-control form-control-lg" placeholder="Prime d'Ancienneté" formControlName="nom" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type</label>
+<select class="form-select form-select-lg" formControlName="type">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesComposante" [value]="type">{{type}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Base de Calcul</label>
+<select class="form-select form-select-lg" formControlName="baseCalcul">
+<option [value]="null">Toutes</option>
+<option *ngFor="let base of basesCalcul" [value]="base">{{base}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Paramétrage d'une Rubrique de Paie (P.27)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Libellé de la Composante (COM_PCE_NOM) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Retenue Assurance Maladie"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Type de Mouvement <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="type"
+[class.is-invalid]="isFieldInvalid('type')">
+<option *ngFor="let type of typesComposante" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+{{getErrorMessage('type')}}
+</div>
+<small class="text-muted">Gain (Crédit), Retenue (Débit), Charge Patronale.</small>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Périodicité <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="periodicite"
+[class.is-invalid]="isFieldInvalid('periodicite')">
+<option *ngFor="let periode of periodes" [value]="periode">{{periode}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('periodicite')">
+{{getErrorMessage('periodicite')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Règles de Calcul et Comptabilité</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Base de Calcul (COM_PCE_BASE_CALCUL) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="baseCalcul"
+[class.is-invalid]="isFieldInvalid('baseCalcul')">
+<option *ngFor="let base of basesCalcul" [value]="base">{{base}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('baseCalcul')">
+{{getErrorMessage('baseCalcul')}}
+</div>
+<small class="text-muted">Si "Formule", la formule complète est gérée en backend.</small>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Compte GL Associé (COM_PCE_PCC_COMPTABLE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="compteComptableId"
+[class.is-invalid]="isFieldInvalid('compteComptableId')">
+<option [value]="null">Sélectionner un compte GL...</option>
+<option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('compteComptableId')">
+{{getErrorMessage('compteComptableId')}}
+</div>
+<small class="text-muted">Pour l'intégration dans le Grand Livre (6.01) [3].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour la Rubrique' : 'Enregistrer la Rubrique' }}
+</button>
+</div>
+</form>
+</section>

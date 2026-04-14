@@ -1,0 +1,233 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Guichet Caisse (CAI_ID)</label>
+        <select class="form-select form-select-lg" formControlName="caiId">
+          <option [value]="null">Toutes les Caisses</option>
+          <option *ngFor="let caisse of caisses" [value]="caisse.id">
+            {{ caisse.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Clôture (Min)</label>
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="rfjDateCloture"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Conformité</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="rfjStatutConforme"
+        >
+          <option [value]="null">Tous</option>
+          <option [value]="true">CONFORME</option>
+          <option [value]="false">NON CONFORME</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Rapport Réf. {{ modelData?.id }} (CAI_ID: {{ modelData?.caiId }})
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Guichet Caisse</label>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          [value]="modelData?.nomCaisse"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Heure de Clôture (RFJ_DATE_CLOTURE)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg bg-light"
+          formControlName="rfjDateCloture"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Validateur (RFJ_VALIDATEUR_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="rfjValidateurId"
+          [class.is-invalid]="isFieldInvalid('rfjValidateurId')"
+        >
+          <option [value]="null">Sélectionner un superviseur...</option>
+          <option *ngFor="let user of utilisateurs" [value]="user.id">
+            {{ user.nom }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('rfjValidateurId')">
+          {{ getErrorMessage('rfjValidateurId') }}
+        </div>
+        <small class="text-muted"
+          >Agent ayant validé le décompte physique (double validation)
+          [5].</small
+        >
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Vérification de Solde (FCFA)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Théorique Système (RFJ_SOLDE_THÉORIQUE)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="rfjSoldeThéorique"
+          readonly
+        />
+        <small class="text-muted"
+          >Calculé par le système (Ouverture + Transactions - Délestage)
+          [4].</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Physique Compté (RFJ_SOLDE_PHYSIQUE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="1250000"
+          formControlName="rfjSoldePhysique"
+          [class.is-invalid]="isFieldInvalid('rfjSoldePhysique')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('rfjSoldePhysique')"
+        >
+          {{ getErrorMessage('rfjSoldePhysique') }}
+        </div>
+        <small class="text-muted"
+          >Montant réel compté par le caissier [4].</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Écart (Théorique - Physique) (RFJ_ECART)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg fw-bold"
+          formControlName="rfjEcart"
+          readonly
+          [ngClass]="{
+            'text-danger': form.get('rfjEcart')?.value !== 0,
+            'bg-light': true,
+          }"
+        />
+        <small class="text-muted">Différence calculée [4].</small>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Billetage et Conformité</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Statut de Conformité du Rapport</label>
+        <select
+          class="form-select form-select-lg bg-light"
+          formControlName="rfjStatutConforme"
+          readonly
+        >
+          <option [value]="true">CONFORME (Écart dans la tolérance)</option>
+          <option [value]="false">
+            NON CONFORME (Écart supérieur à la tolérance)
+          </option>
+        </select>
+        <small class="text-muted"
+          >Indique si l'écart est dans la tolérance maximale autorisée
+          [4].</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Justification de l'Écart (RFJ_MOTIF_ÉCART)
+          <small
+            style="color: red"
+            *ngIf="form.get('rfjStatutConforme')?.value === false"
+            >*</small
+          ></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Erreur de comptage, transaction non enregistrée..."
+          formControlName="rfjMotifEcart"
+          [class.is-invalid]="isFieldInvalid('rfjMotifEcart')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('rfjMotifEcart')">
+          {{ getErrorMessage('rfjMotifEcart') }}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label"
+          >Compteur Billetage (Inventaire Physique JSON)</label
+        >
+        <textarea
+          class="form-control form-control-lg bg-light font-monospace"
+          rows="5"
+          formControlName="rfjCompteurBilletage"
+          readonly
+        ></textarea>
+        <small class="text-muted"
+          >Détails de l'inventaire physique par dénomination [5].</small
+        >
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour et Valider' : 'Enregistrer la Clôture' }}
+      </button>
+    </div>
+  </form>
+</section>

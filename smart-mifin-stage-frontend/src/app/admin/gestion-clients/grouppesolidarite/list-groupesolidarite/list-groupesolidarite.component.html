@@ -1,0 +1,143 @@
+<!-- Breadcrumb -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Gestion des Groupes Solidaires</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Gestion des Clients</a></li>
+                        <li class="breadcrumb-item active">Groupes Solidaires</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Tous les groupes solidaires</h4>
+                        <p class="text-muted mb-0">Gérez les groupes solidaires et tontines</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    (click)="exportToExcel()"
+                                    title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="openAddGroupeModal()">
+                                <i class="las la-plus me-1"></i> Nouveau Groupe
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <!-- En-tête du tableau -->
+                <app-table-header />
+
+                <!-- Tableau des groupes -->
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col" sortable="GroupeId" (sort)="onSort($event)">ID</th>
+                            <th scope="col" sortable="NomGroupe" (sort)="onSort($event)">Nom du Groupe</th>
+                            <th scope="col" sortable="ResponsableGroupe" (sort)="onSort($event)">Responsable</th>
+                            <th scope="col" sortable="NombreMembres" (sort)="onSort($event)">Membres</th>
+                            <th scope="col" sortable="ZoneIntervention" (sort)="onSort($event)">Zone</th>
+                            <th scope="col" sortable="StatutGroupe" (sort)="onSort($event)">Statut</th>
+                            <th scope="col" sortable="DateCreation" (sort)="onSort($event)">Date création</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (groupe of groupes$ | async; track groupe.GroupeId) {
+                        <tr>
+                          <td>
+                            <span class="fw-semibold text-primary">{{groupe.GroupeId}}</span>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{groupe.NomGroupe}}</div>
+                    <small class="text-muted" *ngIf="groupe.Commentaires">
+                        {{groupe.Commentaires | slice:0:50}}...
+                    </small>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{groupe.ResponsableGroupe}}</div>
+                  </td>
+                  <td>
+                    <span class="badge bg-primary rounded-pill">
+                        {{groupe.NombreMembres || 0}} membres
+                    </span>
+                  </td>
+                  <td>
+                    <small class="text-muted">{{groupe.ZoneIntervention || 'Non spécifié'}}</small>
+                  </td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatutBadgeClass(groupe.StatutGroupe)">
+                        {{groupe.StatutGroupe === 'EN_ATTENTE_VALIDATION' ? 'En Attente' : groupe.StatutGroupe}}
+                        </span>
+                      </td>
+                      <td>{{groupe.DateCreation | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end" style="min-width: 120px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <button
+                        *ngIf="groupe.StatutGroupe === 'EN_ATTENTE_VALIDATION'"
+                        class="btn btn-sm btn-outline-success me-1"
+                        (click)="toggleGroupeStatus(groupe)"
+                        title="Valider">
+                        <i class="las la-check"></i>
+                      </button>
+
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewGroupeDetails(groupe)" href="javascript:void(0);">
+                          <i class="las la-eye me-2"></i>Voir détails
+                        </a>
+                        <a class="dropdown-item text-primary" (click)="openEditGroupeModal(groupe)" href="javascript:void(0);">
+                          <i class="las la-edit me-2"></i>Modifier
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" (click)="deleteGroupe(groupe)" href="javascript:void(0);">
+                          <i class="las la-trash-alt me-2"></i>Supprimer
+                        </a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                        } @empty {
+                        <tr>
+                          <td colspan="8">
+                            <div class="text-center py-5">
+                              <i class="las la-users" style="font-size: 3rem; color: #ccc;"></i>
+                              <p class="text-muted mt-3">Aucun groupe solidaire trouvé</p>
+                            </div>
+                          </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pied de page du tableau -->
+                <app-table-footer [total]="total$" />
+            </div>
+        </div>
+    </div>
+</div>

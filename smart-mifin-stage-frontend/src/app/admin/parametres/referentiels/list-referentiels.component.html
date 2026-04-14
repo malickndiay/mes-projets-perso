@@ -1,0 +1,215 @@
+<div class="container-fluid">
+
+  <!-- En-tête -->
+  <div class="row mb-3 align-items-center">
+    <div class="col">
+      <h4 class="page-title mb-0">Référentiels</h4>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/">Accueil</a></li>
+          <li class="breadcrumb-item">Paramètres</li>
+          @if (selectedType) {
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0)" (click)="backToTypes()">Référentiels</a>
+            </li>
+            <li class="breadcrumb-item active">{{ typeDescription(selectedType) }}</li>
+          } @else {
+            <li class="breadcrumb-item active">Référentiels</li>
+          }
+        </ol>
+      </nav>
+    </div>
+    @if (selectedType) {
+      <div class="col-auto d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm" (click)="backToTypes()">
+          <i class="las la-arrow-left me-1"></i>Retour
+        </button>
+        <button class="btn btn-primary" (click)="openModal(labelModal)">
+          <i class="las la-plus me-1"></i>Nouveau
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- VUE 1 : Liste des types de référentiels -->
+  @if (!selectedType) {
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <h6 class="mb-0">Types de référentiels</h6>
+        <small class="text-muted">{{ referentielTypes.length }} type(s)</small>
+      </div>
+      <div class="card-body p-0">
+        @if (loadingTypes) {
+          <div class="text-center py-5">
+            <span class="spinner-border text-primary"></span>
+          </div>
+        } @else if (referentielTypes.length === 0) {
+          <div class="text-center py-5 text-muted">Aucun type de référentiel trouvé</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover table-centered mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>LIBELLÉ</th>
+                  <th>DESCRIPTION</th>
+                  <th class="text-center">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (type of referentielTypes; track type.name) {
+                  <tr style="cursor:pointer" (click)="selectType(type)">
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="bg-primary-subtle rounded p-2">
+                          <i class="las la-database text-primary"></i>
+                        </div>
+                        <strong>{{ typeDescription(type) }}</strong>
+                      </div>
+                    </td>
+                    <td class="text-muted small">
+                      Paramétrage des {{ typeDescription(type).toLowerCase() }}
+                    </td>
+                    <td class="text-center">
+                      <button class="btn btn-sm btn-soft-primary"
+                              (click)="selectType(type); $event.stopPropagation()"
+                              title="Gérer les valeurs">
+                        <i class="las la-cog me-1"></i>Gérer
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- VUE 2 : Labels d'un type sélectionné -->
+  @if (selectedType) {
+    <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 me-auto">
+          <div class="bg-primary-subtle rounded p-2">
+            <i class="las la-database text-primary"></i>
+          </div>
+          <div>
+            <h6 class="mb-0 fw-semibold">{{ typeDescription(selectedType) }}</h6>
+            <small class="text-muted badge bg-secondary-subtle text-secondary">{{ selectedType.name }}</small>
+          </div>
+        </div>
+        <div class="input-group" style="max-width:260px">
+          <input type="text" class="form-control" placeholder="Rechercher..."
+                 [(ngModel)]="searchLibelle" (keyup.enter)="onSearch()" />
+          <button class="btn btn-outline-secondary" (click)="onSearch()">
+            <i class="las la-search"></i>
+          </button>
+        </div>
+        <small class="text-muted">{{ totalElements }} entrée(s)</small>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-centered mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>CODE</th>
+                <th>LIBELLÉ</th>
+                <th>DESCRIPTION</th>
+                <th class="text-center">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loadingLabels) {
+                <tr><td colspan="4" class="text-center py-4">
+                  <span class="spinner-border spinner-border-sm"></span>
+                </td></tr>
+              } @else if (labels.length === 0) {
+                <tr><td colspan="4" class="text-center py-4 text-muted">
+                  Aucune valeur pour ce type
+                </td></tr>
+              } @else {
+                @for (label of labels; track label.id) {
+                  <tr>
+                    <td><code class="text-primary">{{ label.code || '—' }}</code></td>
+                    <td><strong>{{ label.libelle }}</strong></td>
+                    <td class="text-muted small">{{ label.description || '—' }}</td>
+                    <td class="text-center">
+                      <button class="btn btn-sm btn-soft-primary me-1"
+                              (click)="openModal(labelModal, label)" title="Modifier">
+                        <i class="las la-pen"></i>
+                      </button>
+                      <button class="btn btn-sm btn-soft-danger"
+                              (click)="confirmDelete(deleteModal, label)" title="Supprimer">
+                        <i class="las la-trash-alt"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (totalElements > size) {
+        <div class="card-footer d-flex justify-content-end">
+          <ngb-pagination
+            [collectionSize]="totalElements"
+            [(page)]="page"
+            [pageSize]="size"
+            [maxSize]="5"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Modal label -->
+<ng-template #labelModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ selectedLabel?.id ? 'Modifier' : 'Nouveau' }} — {{ typeDescription(selectedType!) }}</h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Code <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="selectedLabel!.code"
+               placeholder="Ex : CAT_01" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Libellé <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" [(ngModel)]="selectedLabel!.libelle" />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="2" [(ngModel)]="selectedLabel!.description"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    <button class="btn btn-primary" (click)="save(modal)">Enregistrer</button>
+  </div>
+</ng-template>
+
+<!-- Modal suppression -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-header border-0">
+    <h5 class="modal-title text-danger">
+      <i class="las la-exclamation-triangle me-2"></i>Confirmation
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body text-center">
+    <p>Supprimer <strong>{{ selectedLabel?.libelle }}</strong> ?</p>
+  </div>
+  <div class="modal-footer border-0">
+    <button class="btn btn-secondary" (click)="modal.dismiss()">Annuler</button>
+    <button class="btn btn-danger" (click)="modal.close()">Supprimer</button>
+  </div>
+</ng-template>

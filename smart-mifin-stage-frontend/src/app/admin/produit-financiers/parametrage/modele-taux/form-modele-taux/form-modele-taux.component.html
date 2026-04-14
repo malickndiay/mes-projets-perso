@@ -1,0 +1,153 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Code Modèle</label>
+<input type="text" class="form-control form-control-lg" placeholder="Code (ex: TX-CRD-FIXE)" formControlName="code" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nom Modèle</label>
+<input type="text" class="form-control form-control-lg" placeholder="Nom commercial du taux" formControlName="nom" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Taux</label>
+<select class="form-select form-select-lg" formControlName="typeTaux">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesTaux" [value]="type">{{type}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="statut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Identification du Modèle</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+<label class="form-label">ID Modèle</label>
+<input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Code Modèle <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="TX-CRD-FIXE-S"
+formControlName="code" [class.is-invalid]="isFieldInvalid('code')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('code')">
+{{getErrorMessage('code')}}
+</div>
+</div>
+<div class="col-md-5 col-sm-12 mb-3">
+<label class="form-label">Nom du Modèle <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Taux Crédit Fixe Standard"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Statut <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="statut"
+[class.is-invalid]="isFieldInvalid('statut')">
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+{{getErrorMessage('statut')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Méthodes de Calcul</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Type de Taux <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="typeTaux"
+[class.is-invalid]="isFieldInvalid('typeTaux')">
+<option *ngFor="let type of typesTaux" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('typeTaux')">
+{{getErrorMessage('typeTaux')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Périodicité Taux <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="periodicite"
+[class.is-invalid]="isFieldInvalid('periodicite')">
+<option *ngFor="let periode of periodes" [value]="periode">{{periode}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('periodicite')">
+{{getErrorMessage('periodicite')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Base de Jours <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="baseCalcul"
+[class.is-invalid]="isFieldInvalid('baseCalcul')">
+<option *ngFor="let base of basesCalcul" [value]="base">{{base}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('baseCalcul')">
+{{getErrorMessage('baseCalcul')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Méthode de Calcul <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="methodeCalcul"
+[class.is-invalid]="isFieldInvalid('methodeCalcul')">
+<option *ngFor="let methode of methodesCalcul" [value]="methode">{{methode}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('methodeCalcul')">
+{{getErrorMessage('methodeCalcul')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Seuils d'Application (%)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Taux Max Applicable (%) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="30.0" step="0.01"
+formControlName="tauxMaxApplicable" [class.is-invalid]="isFieldInvalid('tauxMaxApplicable')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('tauxMaxApplicable')">
+{{getErrorMessage('tauxMaxApplicable')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Taux Min Applicable (%) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="5.0" step="0.01"
+formControlName="tauxMinApplicable" [class.is-invalid]="isFieldInvalid('tauxMinApplicable')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('tauxMinApplicable')">
+{{getErrorMessage('tauxMinApplicable')}}
+</div>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+</button>
+</div>
+</form>
+</section>

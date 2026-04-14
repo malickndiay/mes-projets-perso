@@ -1,0 +1,83 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Consentement' : 'Nouveau Consentement Client' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">ID Consentement</label>
+                <input type="text" class="form-control" formControlName="id" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Client <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="cliId" [class.is-invalid]="isFieldInvalid('cliId')">
+                    <option value="">Sélectionner un client</option>
+                    <option *ngFor="let client of clients" [value]="client.id">{{ client.nom }} {{ client.prenom }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('cliId')">{{getErrorMessage('cliId')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Type de consentement <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="type" [class.is-invalid]="isFieldInvalid('type')">
+                    <option *ngFor="let type of types" [value]="type.code">{{type.libelle}}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">{{getErrorMessage('type')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date d'obtention <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="dateObtention"
+                       [class.is-invalid]="isFieldInvalid('dateObtention')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('dateObtention')">{{getErrorMessage('dateObtention')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Canal de recueil <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="source" [class.is-invalid]="isFieldInvalid('source')">
+                    <option *ngFor="let source of sources" [value]="source.code">{{source.libelle}}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('source')">{{getErrorMessage('source')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" formControlName="statut" id="statut" (change)="onStatutChange()">
+                    <label class="form-check-label" for="statut">Consentement actif</label>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" formControlName="conformeLoi" id="conformeLoi">
+                    <label class="form-check-label" for="conformeLoi">Conforme à la législation</label>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" formControlName="consentementVerifie" id="consentementVerifie">
+                    <label class="form-check-label" for="consentementVerifie">Consentement vérifié</label>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

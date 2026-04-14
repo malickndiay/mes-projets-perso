@@ -1,0 +1,198 @@
+<!-- form-restructuration-credit.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier la Restructuration de Crédit' : 'Nouvelle Restructuration de Crédit' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de la restructuration</label>
+                <input type="text" class="form-control" formControlName="RctId" readonly />
+            </div>
+        </div>
+
+        <!-- Groupe: Identification -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Compte de prêt restructuré <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CptId"
+                        [class.is-invalid]="isFieldInvalid('CptId')">
+                    <option value="">Sélectionner un compte</option>
+                    <option value="CPT001">Compte 001</option>
+                    <option value="CPT002">Compte 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CptId')">
+                    {{getErrorMessage('CptId')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Produit de crédit original <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="PrdIdOrigine"
+                        [class.is-invalid]="isFieldInvalid('PrdIdOrigine')">
+                    <option value="">Sélectionner un produit</option>
+                    <option value="PRD001">Produit Crédit Personnel</option>
+                    <option value="PRD002">Produit Crédit Immobilier</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PrdIdOrigine')">
+                    {{getErrorMessage('PrdIdOrigine')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Type de Restructuration -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Type de restructuration <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="TypRctId"
+                        [class.is-invalid]="isFieldInvalid('TypRctId')">
+                    <option value="">Sélectionner un type</option>
+                    <option value="1">Report d'échéances</option>
+                    <option value="2">Allongement de durée</option>
+                    <option value="3">Modification du taux</option>
+                    <option value="4">Régularisation de situation</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('TypRctId')">
+                    {{getErrorMessage('TypRctId')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut de la restructuration <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="RctStatut"
+                        [class.is-invalid]="isFieldInvalid('RctStatut')">
+                    <option value="">Sélectionner un statut</option>
+                    <option value="APPROUVE">Approuvé</option>
+                    <option value="EN_COURS">En cours</option>
+                    <option value="ANNULE">Annulé</option>
+                    <option value="TERMINE">Terminé</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctStatut')">
+                    {{getErrorMessage('RctStatut')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Détails de l'Accord -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de signature de l'accord <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="RctDateAccord"
+                       [class.is-invalid]="isFieldInvalid('RctDateAccord')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctDateAccord')">
+                    {{getErrorMessage('RctDateAccord')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Durée additionnelle (mois)</label>
+                <input type="number" class="form-control" formControlName="RctDureeSuppl"
+                       min="0" placeholder="0"
+                       [class.is-invalid]="isFieldInvalid('RctDureeSuppl')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctDureeSuppl')">
+                    {{getErrorMessage('RctDureeSuppl')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nouveau taux d'intérêt (%)</label>
+                <input type="number" class="form-control" formControlName="RctTauxModifie"
+                       step="0.01" min="0" max="100" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('RctTauxModifie')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctTauxModifie')">
+                    {{getErrorMessage('RctTauxModifie')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Référence nouvel échéancier</label>
+                <input type="text" class="form-control" formControlName="RctNouvelEcheancier"
+                       placeholder="Référence de l'échéancier..."
+                       [class.is-invalid]="isFieldInvalid('RctNouvelEcheancier')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctNouvelEcheancier')">
+                    {{getErrorMessage('RctNouvelEcheancier')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Lien Nouvelle Demande -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Référence à la nouvelle demande de prêt</label>
+                <select class="form-select" formControlName="DcrIdNouvelleDemande"
+                        [class.is-invalid]="isFieldInvalid('DcrIdNouvelleDemande')">
+                    <option value="">Sélectionner une demande</option>
+                    <option value="DCR001">Demande 001</option>
+                    <option value="DCR002">Demande 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcrIdNouvelleDemande')">
+                    {{getErrorMessage('DcrIdNouvelleDemande')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Informations Complémentaires -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Motif de la restructuration</label>
+                <textarea class="form-control" formControlName="RctMotif"
+                          rows="3" placeholder="Décrivez le motif de la restructuration..."
+                          [class.is-invalid]="isFieldInvalid('RctMotif')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctMotif')">
+                    {{getErrorMessage('RctMotif')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Conditions particulières</label>
+                <textarea class="form-control" formControlName="RctConditions"
+                          rows="3" placeholder="Décrivez les conditions particulières..."
+                          [class.is-invalid]="isFieldInvalid('RctConditions')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctConditions')">
+                    {{getErrorMessage('RctConditions')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Métadonnées -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Agent responsable <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="RctAgentResponsable"
+                        [class.is-invalid]="isFieldInvalid('RctAgentResponsable')">
+                    <option value="">Sélectionner un agent</option>
+                    <option value="1">Agent 1</option>
+                    <option value="2">Agent 2</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctAgentResponsable')">
+                    {{getErrorMessage('RctAgentResponsable')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de création <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="RctDateCreation"
+                       [class.is-invalid]="isFieldInvalid('RctDateCreation')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RctDateCreation')">
+                    {{getErrorMessage('RctDateCreation')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

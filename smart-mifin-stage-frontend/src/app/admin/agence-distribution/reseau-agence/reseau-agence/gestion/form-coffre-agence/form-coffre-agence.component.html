@@ -1,0 +1,199 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agence de Rattachement (AGE_ID)</label>
+        <select class="form-select form-select-lg" formControlName="ageId">
+          <option [value]="null">Toutes les Agences</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Solde Minimum Actuel</label>
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="500000"
+          formControlName="cofSoldeActuelMin"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Verrouillage</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="cofStatutVerrouillage"
+        >
+          <option [value]="null">Tous</option>
+          <option [value]="true">VERROUILLÉ</option>
+          <option [value]="false">DÉVERROUILLÉ</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Paramètres du Coffre-Fort (12.03)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agence de Rattachement (AGE_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="ageId"
+          [class.is-invalid]="isFieldInvalid('ageId')"
+        >
+          <option [value]="null">Sélectionner l'agence...</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }} (ID: {{ agence.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ageId')">
+          {{ getErrorMessage('ageId') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Capacité Maximale d'Espèces (COF_CAPACITÉ_MAX)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="10000000"
+          formControlName="cofCapaciteMax"
+          [class.is-invalid]="isFieldInvalid('cofCapaciteMax')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('cofCapaciteMax')">
+          {{ getErrorMessage('cofCapaciteMax') }}
+        </div>
+        <small class="text-muted">Plafond de sécurité interne (FCFA).</small>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Sécurité et Solde</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Physique Actuel (COF_SOLDE_ACTUEL)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light fw-bold"
+          formControlName="cofSoldeActuel"
+          readonly
+        />
+        <small class="text-muted"
+          >Mis à jour via les mouvements de caisse (4.03).</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Dernier Inventaire (COF_DATE_DERNIER_INVENTAIRE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="cofDateDernierInventaire"
+          [class.is-invalid]="isFieldInvalid('cofDateDernierInventaire')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('cofDateDernierInventaire')"
+        >
+          {{ getErrorMessage('cofDateDernierInventaire') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut Verrouillage (COF_STATUT_VERROUILLAGE)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="cofStatutVerrouillage"
+          [class.is-invalid]="isFieldInvalid('cofStatutVerrouillage')"
+        >
+          <option [value]="true">VERROUILLÉ / Sécurisé</option>
+          <option [value]="false">DÉVERROUILLÉ / En alerte</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Compte GL Associé (COF_COMPTE_COMPTABLE)</label
+        >
+        <select
+          class="form-select form-select-lg bg-light"
+          formControlName="cofCompteComptable"
+          [class.is-invalid]="isFieldInvalid('cofCompteComptable')"
+        >
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">
+            {{ compte.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agents Double Clé (COF_DOUBLE_CLÉ_ID)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="AG001, AG002"
+          formControlName="cofDoubleCleId"
+          [class.is-invalid]="isFieldInvalid('cofDoubleCleId')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('cofDoubleCleId')">
+          {{ getErrorMessage('cofDoubleCleId') }}
+        </div>
+        <small class="text-muted"
+          >Liste des PER_ID autorisés à accéder au coffre.</small
+        >
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Mettre à jour les Paramètres de Sécurité'
+            : 'Enregistrer le Coffre'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

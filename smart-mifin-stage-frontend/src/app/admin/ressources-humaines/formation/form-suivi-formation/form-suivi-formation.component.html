@@ -1,0 +1,135 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Module de Formation</label>
+<select class="form-select form-select-lg" formControlName="modForId">
+<option [value]="null">Tous</option>
+<option *ngFor="let module of modelesFormation" [value]="module.id">{{module.nom}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Certifié</label>
+<select class="form-select form-select-lg" formControlName="sfoCertificationObtenue">
+<option [value]="null">Tous</option>
+<option [value]="true">OUI</option>
+<option [value]="false">NON</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Informations sur la Formation (7.08)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé Concerné (PER_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="perId"
+[class.is-invalid]="isFieldInvalid('perId')">
+<option [value]="null">Sélectionner l'employé...</option>
+<option *ngFor="let employe of employes" [value]="employe.id">{{employe.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('perId')">
+{{getErrorMessage('perId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Module de Formation (MOD_FOR_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="modForId"
+[class.is-invalid]="isFieldInvalid('modForId')">
+<option [value]="null">Sélectionner un module...</option>
+<option *ngFor="let module of modelesFormation" [value]="module.id">{{module.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('modForId')">
+{{getErrorMessage('modForId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Organisme Formateur <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Cabinet Y / Interne"
+formControlName="sfoOrganismeFormateur" [class.is-invalid]="isFieldInvalid('sfoOrganismeFormateur')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('sfoOrganismeFormateur')">
+{{getErrorMessage('sfoOrganismeFormateur')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Dates et Résultats</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Début (SFO_DATE_DEBUT) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="sfoDateDebut" [class.is-invalid]="isFieldInvalid('sfoDateDebut')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('sfoDateDebut')">
+{{getErrorMessage('sfoDateDebut')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Fin (SFO_DATE_FIN) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="sfoDateFin" [class.is-invalid]="isFieldInvalid('sfoDateFin')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('sfoDateFin')">
+{{getErrorMessage('sfoDateFin')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Score d'Évaluation (sur 10) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="8.5" step="0.1"
+formControlName="sfoScoreEvaluation" [class.is-invalid]="isFieldInvalid('sfoScoreEvaluation')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('sfoScoreEvaluation')">
+{{getErrorMessage('sfoScoreEvaluation')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Certification Obtenue (SFO_CERTIFICATION_OBTENUE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="sfoCertificationObtenue"
+[class.is-invalid]="isFieldInvalid('sfoCertificationObtenue')">
+<option [value]="true">VRAI (Réussite)</option>
+<option [value]="false">FAUX (Échec)</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('sfoCertificationObtenue')">
+{{getErrorMessage('sfoCertificationObtenue')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Obligation LBC/FT (SFO_LBCFT_OBLIGATOIRE)</label>
+<select class="form-select form-select-lg" formControlName="sfoLbCftObligatoire">
+<option [value]="true">OUI</option>
+<option [value]="false">NON</option>
+</select>
+<small class="text-muted">Si lié à une exigence réglementaire de conformité.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Référence Pièce Justificative (Certificat) (SFO_PIÈCE_JUSTIFICATIVE)</label>
+<input type="text" class="form-control form-control-lg" placeholder="Certif_2024_LBCFT.pdf"
+formControlName="sfoPieceJustificative" />
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour l\'historique' : 'Enregistrer la Formation' }}
+</button>
+</div>
+</form>
+</section>

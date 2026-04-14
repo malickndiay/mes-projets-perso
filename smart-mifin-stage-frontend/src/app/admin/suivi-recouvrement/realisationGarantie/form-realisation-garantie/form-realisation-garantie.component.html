@@ -1,0 +1,178 @@
+<!-- form-realisation-garantie.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier la Réalisation de Garantie' : 'Nouvelle Réalisation de Garantie' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de la réalisation</label>
+                <input type="text" class="form-control" formControlName="RlgId" readonly />
+            </div>
+        </div>
+
+        <!-- Groupe: Identification -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Garantie concernée <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="GptId"
+                        [class.is-invalid]="isFieldInvalid('GptId')">
+                    <option value="">Sélectionner une garantie</option>
+                    <option value="GPT001">Garantie Immobilière 001</option>
+                    <option value="GPT002">Garantie Mobilière 002</option>
+                    <option value="GPT003">Caution 003</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('GptId')">
+                    {{getErrorMessage('GptId')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Dossier contentieux lié</label>
+                <select class="form-select" formControlName="DcoId"
+                        [class.is-invalid]="isFieldInvalid('DcoId')">
+                    <option value="">Sélectionner un dossier</option>
+                    <option value="DCO001">Dossier Contentieux 001</option>
+                    <option value="DCO002">Dossier Contentieux 002</option>
+                    <option value="DCO003">Dossier Contentieux 003</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoId')">
+                    {{getErrorMessage('DcoId')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Lancement Procédure -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de décision <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="RlgDateLancement"
+                       [class.is-invalid]="isFieldInvalid('RlgDateLancement')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgDateLancement')">
+                    {{getErrorMessage('RlgDateLancement')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut de la réalisation <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="RlgStatut"
+                        [class.is-invalid]="isFieldInvalid('RlgStatut')">
+                    <option value="">Sélectionner un statut</option>
+                    <option value="EN_COURS_VENTE">En cours de vente</option>
+                    <option value="VENDU">Vendu</option>
+                    <option value="ECHEC_REALISATION">Échec de réalisation</option>
+                    <option value="ANNULE">Annulé</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgStatut')">
+                    {{getErrorMessage('RlgStatut')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Informations Complémentaires -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Mode de réalisation</label>
+                <select class="form-select" formControlName="RlgModeRealisation"
+                        [class.is-invalid]="isFieldInvalid('RlgModeRealisation')">
+                    <option value="">Sélectionner un mode</option>
+                    <option value="VENTE_PUBLIQUE">Vente publique</option>
+                    <option value="VENTE_AMiable">Vente amiable</option>
+                    <option value="ADJUDICATION">Adjudication</option>
+                    <option value="AUTRE">Autre</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgModeRealisation')">
+                    {{getErrorMessage('RlgModeRealisation')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Agent responsable <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="RlgAgentResponsable"
+                        [class.is-invalid]="isFieldInvalid('RlgAgentResponsable')">
+                    <option value="">Sélectionner un agent</option>
+                    <option value="1">Agent Garanties 1</option>
+                    <option value="2">Agent Garanties 2</option>
+                    <option value="3">Agent Garanties 3</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgAgentResponsable')">
+                    {{getErrorMessage('RlgAgentResponsable')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Résultats Récupération -->
+        <div class="row" *ngIf="showResultFields()">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Montant net récupéré</label>
+                <input type="number" class="form-control" formControlName="RlgValeurRecuperee"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('RlgValeurRecuperee')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgValeurRecuperee')">
+                    {{getErrorMessage('RlgValeurRecuperee')}}
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Frais de vente/liquidation</label>
+                <input type="number" class="form-control" formControlName="RlgCoutsVente"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('RlgCoutsVente')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgCoutsVente')">
+                    {{getErrorMessage('RlgCoutsVente')}}
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Date effective de réalisation</label>
+                <input type="date" class="form-control" formControlName="RlgDateFin"
+                       [class.is-invalid]="isFieldInvalid('RlgDateFin')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgDateFin')">
+                    {{getErrorMessage('RlgDateFin')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Commentaires -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Commentaires sur la procédure</label>
+                <textarea class="form-control" formControlName="RlgCommentaires"
+                          rows="3" placeholder="Décrivez le déroulement de la procédure..."
+                          [class.is-invalid]="isFieldInvalid('RlgCommentaires')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgCommentaires')">
+                    {{getErrorMessage('RlgCommentaires')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Documents Justificatifs -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Justificatif de vente (acte de vente ou PV)</label>
+                <div class="input-group">
+                    <input type="file" class="form-control"
+                           (change)="onFileSelected($event)"
+                           accept=".pdf,.doc,.docx,.jpg,.png"
+                           [class.is-invalid]="isFieldInvalid('RlgJustificatifVente')" />
+                </div>
+                <div class="form-text">Formats acceptés: PDF, Word, JPG, PNG</div>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RlgJustificatifVente')">
+                    {{getErrorMessage('RlgJustificatifVente')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

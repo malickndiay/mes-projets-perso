@@ -1,0 +1,112 @@
+<!-- form-membre-groupe.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Membre' : 'Nouveau Membre de Groupe' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- ID Membre (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">ID Membre</label>
+                <input type="text" class="form-control" formControlName="MembreId" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Groupe -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Groupe <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="GroupeId"
+                        [class.is-invalid]="isFieldInvalid('GroupeId')">
+                    <option value="">Sélectionner un groupe</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="GRP001">Groupe Solidaire 001</option>
+                    <option value="GRP002">Groupe Solidaire 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('GroupeId')">
+                    {{getErrorMessage('GroupeId')}}
+                </div>
+            </div>
+
+            <!-- Client -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Client <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CliId"
+                        [class.is-invalid]="isFieldInvalid('CliId')">
+                    <option value="">Sélectionner un client</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                    <option value="CLI001">Client 001</option>
+                    <option value="CLI002">Client 002</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CliId')">
+                    {{getErrorMessage('CliId')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Rôle -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Rôle <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="RoleDansGroupe"
+                        [class.is-invalid]="isFieldInvalid('RoleDansGroupe')">
+                    <option *ngFor="let role of roles" [value]="role.code">
+                        {{role.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('RoleDansGroupe')">
+                    {{getErrorMessage('RoleDansGroupe')}}
+                </div>
+            </div>
+
+            <!-- Statut -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="StatutMembre"
+                        [class.is-invalid]="isFieldInvalid('StatutMembre')">
+                    <option *ngFor="let statut of statuts" [value]="statut.code">
+                        {{statut.libelle}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('StatutMembre')">
+                    {{getErrorMessage('StatutMembre')}}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Date d'adhésion -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date d'adhésion <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="DateAdhesion"
+                       [class.is-invalid]="isFieldInvalid('DateAdhesion')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DateAdhesion')">
+                    {{getErrorMessage('DateAdhesion')}}
+                </div>
+            </div>
+
+            <!-- Part sociale -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Part sociale</label>
+                <input type="number" class="form-control" placeholder="0.00"
+                       formControlName="PartSociale"
+                       step="0.01"
+                       [class.is-invalid]="isFieldInvalid('PartSociale')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('PartSociale')">
+                    {{getErrorMessage('PartSociale')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

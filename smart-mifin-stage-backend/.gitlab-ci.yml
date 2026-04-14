@@ -1,0 +1,79 @@
+# ============================================================
+# SMARTMIFIN BACKEND - GitLab CI/CD
+# Declenchement : push sur "deploy" ou "dev"
+# Runner : shell executor installe sur le serveur de production
+# ============================================================
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "deploy" && $CI_PIPELINE_SOURCE == "push"
+      when: always
+    - if: $CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"
+      when: always
+    - when: never
+
+default:
+  tags:
+    - smartmifin
+
+stages:
+  - build
+  - deploy
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode"
+  APP_NAME: "smartmifin-backend"
+  JAR_NAME: "smartmifin-backend-0.0.1-SNAPSHOT.jar"
+  DEPLOY_DIR: "/home/webgram/smartmifin"
+  SERVICE_NAME: "smartmifin.service"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}-backend
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  before_script:
+    - echo "=== Build du backend Spring Boot ==="
+    - java -version
+    - mvn --version
+    - |
+      if [ -d "local-repo" ]; then
+        mkdir -p $CI_PROJECT_DIR/.m2/repository/com/khoutech/openexcel/0.0.1-SNAPSHOT
+        cp -r local-repo/com/khoutech/openexcel/0.0.1-SNAPSHOT/* $CI_PROJECT_DIR/.m2/repository/com/khoutech/openexcel/0.0.1-SNAPSHOT/
+      fi
+  script:
+    - mvn $MAVEN_CLI_OPTS clean package -DskipTests
+  artifacts:
+    paths:
+      - target/$JAR_NAME
+    expire_in: 1 hour
+
+deploy:
+  stage: deploy
+  script:
+    - echo "=== Deploiement du backend ==="
+    - sudo mkdir -p $DEPLOY_DIR
+    - sudo systemctl stop $SERVICE_NAME || true
+
+    - |
+      if [ -f "$DEPLOY_DIR/$JAR_NAME" ]; then
+        sudo cp $DEPLOY_DIR/$JAR_NAME $DEPLOY_DIR/${JAR_NAME}.bak
+      fi
+
+    - sudo cp target/$JAR_NAME $DEPLOY_DIR/$JAR_NAME
+
+    - sudo chown -R webgram:webgram $DEPLOY_DIR
+
+    - sudo systemctl start $SERVICE_NAME
+    - sleep 5
+    - sudo systemctl is-active $SERVICE_NAME
+    - echo "=== Backend deploye avec succes ==="
+  environment:
+    name: production
+    url: http://$SERVER_IP:7333
+  only:
+    - deploy
+    - dev

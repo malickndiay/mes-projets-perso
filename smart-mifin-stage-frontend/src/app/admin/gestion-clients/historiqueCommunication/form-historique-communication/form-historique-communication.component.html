@@ -1,0 +1,106 @@
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier la Communication' : (communicationData?.reclamationId ? 'Nouvelle Communication (Réclamation)' : 'Nouvelle Communication') }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de la communication</label>
+                <input type="text" class="form-control" formControlName="id" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Client destinataire <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="cliId" [class.is-invalid]="isFieldInvalid('cliId')">
+                    <option value="">Sélectionner un client</option>
+                    <option *ngFor="let client of clients" [value]="client.id">{{ client.nom }} {{ client.prenom }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('cliId')">{{getErrorMessage('cliId')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Canal utilisé <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="canal" [class.is-invalid]="isFieldInvalid('canal')">
+                    <option value="">Sélectionner un canal</option>
+                    <option value="SMS">SMS</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="PUSH_NOTIFICATION">Push notification</option>
+                    <option value="APPEL_AUTOMATISE">Appel automatisé</option>
+                    <option value="APPEL_MANUEL">Appel manuel</option>
+                    <option value="VISITE_TERRAIN">Visite terrain</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="COURRIER">Courrier</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('canal')">{{getErrorMessage('canal')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Type de communication <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="type" [class.is-invalid]="isFieldInvalid('type')">
+                    <option value="">Sélectionner un type</option>
+                    <option value="RAPPEL_ECHEANCE">Rappel échéance</option>
+                    <option value="NOTIFICATION_DEPOT">Notification dépôt</option>
+                    <option value="NOTIFICATION_RETRAIT">Notification retrait</option>
+                    <option value="CAMPAGNE_MARKETING">Campagne marketing</option>
+                    <option value="ALERTE_SECURITE">Alerte sécurité</option>
+                    <option value="INFORMATION_PRODUIT">Information produit</option>
+                    <option value="SUIVI_RECLAMATION">Suivi réclamation</option>
+                    <option value="AUTRE">Autre</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">{{getErrorMessage('type')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="statutEnvoi" [class.is-invalid]="isFieldInvalid('statutEnvoi')">
+                    <option value="ENVOYE">Envoyé</option>
+                    <option value="ECHEC">Échec</option>
+                    <option value="EN_ATTENTE">En attente</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('statutEnvoi')">{{getErrorMessage('statutEnvoi')}}</div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Objet <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="objet"
+                       placeholder="Objet de la communication..." [class.is-invalid]="isFieldInvalid('objet')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('objet')">{{getErrorMessage('objet')}}</div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Contenu du message <span class="text-danger">*</span></label>
+                <textarea class="form-control" formControlName="contenu" rows="5"
+                          placeholder="Contenu du message..." [class.is-invalid]="isFieldInvalid('contenu')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('contenu')">{{getErrorMessage('contenu')}}</div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Date et heure de l'interaction <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="date"
+                       [class.is-invalid]="isFieldInvalid('date')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('date')">{{getErrorMessage('date')}}</div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

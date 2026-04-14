@@ -1,0 +1,74 @@
+<div class="container-fluid">
+  <div class="row mb-3 align-items-center">
+    <div class="col">
+      <h4 class="page-title mb-0">Journal des activités</h4>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/">Accueil</a></li>
+          <li class="breadcrumb-item">Paramètres &amp; Système</li>
+          <li class="breadcrumb-item active">Journal (Logs)</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+      <input type="text" class="form-control" style="max-width:180px" placeholder="Login..." [(ngModel)]="filterLogin" (keyup.enter)="onFilter()" />
+      <input type="text" class="form-control" style="max-width:180px" placeholder="Action..." [(ngModel)]="filterAction" (keyup.enter)="onFilter()" />
+      <input type="date" class="form-control" style="max-width:180px" [(ngModel)]="filterDate" (ngModelChange)="onFilter()" />
+      <button class="btn btn-outline-primary btn-sm" (click)="onFilter()"><i class="las la-search me-1"></i>Filtrer</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="onReset()"><i class="las la-sync me-1"></i>Reset</button>
+      <small class="text-muted ms-auto">{{ totalElements }} entrée(s)</small>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-sm table-centered mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>DATE</th>
+              <th>UTILISATEUR</th>
+              <th>ACTION</th>
+              <th>MÉTHODE</th>
+              <th>URL</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading) {
+              <tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm"></span></td></tr>
+            } @else if (journals.length === 0) {
+              <tr><td colspan="6" class="text-center py-4 text-muted">Aucune entrée de journal</td></tr>
+            } @else {
+              @for (j of journals; track j.id) {
+                <tr>
+                  <td class="text-muted small text-nowrap">{{ j.creationDate | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                  <td>
+                    <span class="fw-semibold">{{ j.login || j.user || '—' }}</span>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ j.actionType || '—' }}</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class]="'bg-' + methodClass(j.method) + '-subtle text-' + methodClass(j.method)">
+                      {{ j.method || '—' }}
+                    </span>
+                  </td>
+                  <td class="text-muted small" style="max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">
+                    {{ j.url || '—' }}
+                  </td>
+                  <td class="text-muted small">{{ j.ipAddress || '—' }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+    @if (totalElements > size) {
+      <div class="card-footer d-flex justify-content-end">
+        <ngb-pagination [collectionSize]="totalElements" [(page)]="page" [pageSize]="size" [maxSize]="5" (pageChange)="onPageChange($event)" />
+      </div>
+    }
+  </div>
+</div>

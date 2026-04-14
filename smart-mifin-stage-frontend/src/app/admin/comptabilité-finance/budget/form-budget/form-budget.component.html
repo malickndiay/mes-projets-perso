@@ -1,0 +1,155 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <!-- Recherche par Exercice/Année -->
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Exercice (Année)</label>
+        <select class="form-select form-select-lg" formControlName="exeId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let annee of exercices" [value]="annee">{{annee}}</option>
+        </select>
+      </div>
+      <!-- Recherche par Compte GL -->
+      <div class="col-md-5 col-sm-12 mb-3">
+        <label class="form-label">Compte GL (PCC_ID)</label>
+        <select class="form-select form-select-lg" formControlName="pccId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+      </div>
+      <!-- Recherche par Centre de Coût -->
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Centre de Coût (CC_ID)</label>
+        <select class="form-select form-select-lg" formControlName="ccId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let cc of centresCout" [value]="cc.id">{{cc.nom}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <!-- Recherche par Type de Budget -->
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Périodicité</label>
+        <select class="form-select form-select-lg" formControlName="type">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let type of typesBudget" [value]="type.code">{{type.libelle}}</option>
+        </select>
+      </div>
+      <!-- Montant Min -->
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Budget Prévu (Min)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Minimum"
+               formControlName="montantTotalMin" />
+      </div>
+      <!-- Montant Max -->
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Budget Prévu (Max)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Maximum"
+               formControlName="montantTotalMax" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de base -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Définition du Budget</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Budget</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Exercice (Année) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="exeId"
+                [class.is-invalid]="isFieldInvalid('exeId')">
+          <option *ngFor="let annee of exercices" [value]="annee">{{annee}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('exeId')">
+          {{getErrorMessage('exeId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL (PCC_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="pccId"
+                [class.is-invalid]="isFieldInvalid('pccId')">
+          <option [value]="null">Sélectionner le compte de produit/charge...</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccId')">
+          {{getErrorMessage('pccId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Centre de Coût (CC_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="ccId"
+                [class.is-invalid]="isFieldInvalid('ccId')">
+          <option [value]="null">Sélectionner le centre de coût...</option>
+          <option *ngFor="let cc of centresCout" [value]="cc.id">{{cc.nom}} ({{cc.type}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ccId')">
+          {{getErrorMessage('ccId')}}
+        </div>
+      </div>
+    </div>
+    <!-- Montants et Périodicité -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Détails Budgétaires</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Montant Total Prévu (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant total alloué"
+               formControlName="montantTotal" [class.is-invalid]="isFieldInvalid('montantTotal')" min="100" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantTotal')">
+          {{getErrorMessage('montantTotal')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Montant Réalisé Cumulé (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" formControlName="montantRealise" readonly />
+        <small class="form-text text-muted">Ce champ est mis à jour par les écritures comptables (GL).</small>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Périodicité <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="type"
+                [class.is-invalid]="isFieldInvalid('type')">
+          <option *ngFor="let type of typesBudget" [value]="type.code">{{type.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+          {{getErrorMessage('type')}}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Validation <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateValidation"
+               [class.is-invalid]="isFieldInvalid('dateValidation')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateValidation')">
+          {{getErrorMessage('dateValidation')}}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour le Budget' : 'Créer le Budget' }}
+      </button>
+    </div>
+  </form>
+</section>

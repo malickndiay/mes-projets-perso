@@ -1,0 +1,146 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Objectifs de Performance (KPIs) (7.06)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Ressources Humaines</a></li>
+<li class="breadcrumb-item active">Objectifs Agent</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Suivi des KPIs par agent et calcul des primes</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<button
+type="button"
+class="btn btn-primary btn-sm"
+(click)="openAddModal('lg')">
+<i class="las la-bullseye me-1"></i> Assigner Nouvel Objectif
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">Réf. Objectif (OBJ_ID)</th>
+<th scope="col" sortable="nomEmploye" (sort)="onSort($event)">Employé (PER_ID)</th>
+<th scope="col" sortable="objPeriode" (sort)="onSort($event)">Période</th>
+<th scope="col" sortable="objType" (sort)="onSort($event)">Type d'Objectif (KPI)</th>
+<th scope="col" class="text-end" sortable="objValeurCible" (sort)="onSort($event)">Cible</th>
+<th scope="col" class="text-end" sortable="objValeurRealisee" (sort)="onSort($event)">Réalisé</th>
+<th scope="col" class="text-end" sortable="objPourcentageAtteinte" (sort)="onSort($event)">Atteinte (%)</th>
+<th scope="col" class="text-end" sortable="objPrimeAssociee" (sort)="onSort($event)">Prime Associée</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (objectif of produits$ | async; track objectif.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{objectif?.id}}</span>
+</td>
+<td>
+<span class="fw-semibold">{{objectif?.nomEmploye}}</span>
+<small class="d-block text-muted">ID: {{objectif?.perId}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{objectif.objPeriode | date:'MMMM yyyy'}}</span>
+<small class="d-block text-muted" *ngIf="objectif.objDateValidation">Validé le: {{objectif.objDateValidation | date:'shortDate'}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{objectif?.objType}}</span>
+</td>
+<td class="text-end">
+<span class="fw-semibold">
+@if (objectif.objType.includes('Recouvrement')) {
+{{objectif.objValeurCible | percent:'1.1-1'}}
+} @else {
+{{objectif.objValeurCible | number}}
+}
+</span>
+</td>
+<td class="text-end">
+<span class="fw-semibold text-primary">
+@if (objectif.objType.includes('Recouvrement')) {
+{{objectif.objValeurRealisee | percent:'1.1-1'}}
+} @else {
+{{objectif.objValeurRealisee | number}}
+}
+</span>
+</td>
+<td class="text-end">
+<span class="badge" [ngClass]="getAtteinteBadgeClass(objectif.objPourcentageAtteinte)">
+{{objectif.objPourcentageAtteinte | percent:'1.0-0'}}
+</span>
+</td>
+<td class="text-end">
+@if (objectif.objPrimeAssociee > 0) {
+<span class="fw-bold text-success">{{objectif.objPrimeAssociee | number}}</span>
+} @else {
+<span class="text-muted">0 FCFA</span>
+}
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="openEditModal(objectif)" title="Suivre et Valider la Réalisation">
+<i class="las la-chart-line me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-primary" (click)="openEditModal(objectif)" href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+<a class="dropdown-item text-info" *ngIf="objectif.objPrimeAssociee > 0" href="javascript:void(0);"><i class="las la-award me-2"></i>Voir Prime Calculée (7.07)</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="9">
+<div class="text-center py-5">
+<i class="las la-crosshairs" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucun objectif de performance assigné ou trouvé.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

@@ -1,0 +1,173 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Écriture</label>
+        <input type="text" class="form-control form-control-lg" placeholder="ID Écriture" formControlName="ecrId" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Journal</label>
+        <select class="form-select form-select-lg" formControlName="jrnId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let journal of journaux" [value]="journal.id">{{journal.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Compte GL</label>
+        <select class="form-select form-select-lg" formControlName="ecrPccId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="ecrStatut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Libellé</label>
+        <input type="text" class="form-control form-control-lg" placeholder="Libellé de l'écriture" formControlName="ecrLibelle" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- En-tête -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Identification de la Ligne d'Écriture</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Écriture</label>
+        <input type="text" class="form-control form-control-lg" formControlName="ecrId" readonly />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Journal Comptable <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="jrnId" [class.is-invalid]="isFieldInvalid('jrnId')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let journal of journaux" [value]="journal.id">{{journal.id}} - {{journal.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('jrnId')">
+          {{getErrorMessage('jrnId')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date Comptable <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="ecrDate"
+               [class.is-invalid]="isFieldInvalid('ecrDate')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrDate')">
+          {{getErrorMessage('ecrDate')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Référence Pièce</label>
+        <input type="text" class="form-control form-control-lg" placeholder="N° Pièce/Facture"
+               formControlName="ecrReferencePiece" />
+      </div>
+    </div>
+
+    <!-- Imputation et Montant -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Imputation et Montant</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="ecrPccId"
+                [class.is-invalid]="isFieldInvalid('ecrPccId')">
+          <option [value]="null">Sélectionner le compte GL...</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrPccId')">
+          {{getErrorMessage('ecrPccId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Libellé de l'Écriture <small style="color: red;">*</small></label>
+        <input type="text" class="form-control form-control-lg" placeholder="Ex: Saisie amortissement juin 2024"
+               formControlName="ecrLibelle" [class.is-invalid]="isFieldInvalid('ecrLibelle')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrLibelle')">
+          {{getErrorMessage('ecrLibelle')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Montant Débit (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="0" formControlName="ecrMontantDebit"
+               [class.is-invalid]="isFieldInvalid('ecrMontantDebit')" min="0" />
+        <!-- Affichage de l'erreur Débit/Crédit sur le champ Débit pour guider l'utilisateur -->
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrMontantDebit')">
+          {{getErrorMessage('ecrMontantDebit')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Montant Crédit (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="0" formControlName="ecrMontantCredit"
+               [class.is-invalid]="isFieldInvalid('ecrMontantCredit')" min="0" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrMontantCredit')">
+          {{getErrorMessage('ecrMontantCredit')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Informations Opérationnelles (Simplifiées) -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations Opérationnelles</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agence de Saisie <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="ecrAgenceId"
+                [class.is-invalid]="isFieldInvalid('ecrAgenceId')">
+          <option *ngFor="let agence of agences" [value]="agence.id">{{agence.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ecrAgenceId')">
+          {{getErrorMessage('ecrAgenceId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="ecrStatut"
+                [class.is-invalid]="isFieldInvalid('ecrStatut')">
+          <option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Période Verrouillée</label>
+        <select class="form-select form-select-lg" formControlName="ecrPeriodeVerrouillee">
+          <option [value]="false">Non</option>
+          <option [value]="true">Oui</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

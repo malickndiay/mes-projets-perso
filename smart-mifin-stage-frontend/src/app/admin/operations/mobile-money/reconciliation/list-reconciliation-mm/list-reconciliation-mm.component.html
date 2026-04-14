@@ -1,0 +1,233 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Rapprochement Mobile Money (MM)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Gestion des Opérations</a>
+            </li>
+            <li class="breadcrumb-item active">Réconciliation MM (4.07)</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Rapports de rapprochement journalier des flottants
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddModal('lg')"
+                disabled
+              >
+                <i class="las la-sync me-1"></i> Lancer Rapprochement (Auto)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Rapprochement
+                </th>
+                <th
+                  scope="col"
+                  sortable="nomCompteFloat"
+                  (sort)="onSort($event)"
+                >
+                  Compte Float
+                </th>
+                <th
+                  scope="col"
+                  sortable="dateRapprochement"
+                  (sort)="onSort($event)"
+                >
+                  Date du Relevé
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="nbTrxSysteme"
+                  (sort)="onSort($event)"
+                >
+                  Transactions (Sys/Opé)
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="montantCashinSysteme"
+                  (sort)="onSort($event)"
+                >
+                  Cash-in Total (Sys/Opé)
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="ecartFinal"
+                  (sort)="onSort($event)"
+                >
+                  Écart Final (RMM_ECART_FINAL)
+                </th>
+                <th scope="col" sortable="statut" (sort)="onSort($event)">
+                  Statut
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (
+                rapprochement of produits$ | async;
+                track rapprochement.id
+              ) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ rapprochement?.id }}</span>
+                    <small class="d-block text-muted"
+                      >Trx ID: {{ rapprochement?.id }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      rapprochement?.nomCompteFloat
+                    }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      rapprochement.dateRapprochement | date: 'dd/MM/yyyy'
+                    }}</span>
+                    <small
+                      class="d-block text-muted"
+                      *ngIf="rapprochement.dateValidation"
+                      >Validé:
+                      {{
+                        rapprochement.dateValidation | date: 'shortTime'
+                      }}</small
+                    >
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex flex-column align-items-end">
+                      <span class="fw-semibold"
+                        >{{ rapprochement.nbTrxSysteme }} /
+                        {{ rapprochement.nbTrxOperateur }}</span
+                      >
+                      <small class="text-muted">Système / Opérateur</small>
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-flex flex-column align-items-end">
+                      <span class="fw-semibold"
+                        >{{ rapprochement.montantCashinSysteme | number }} /
+                        {{
+                          rapprochement.montantCashinOperateur | number
+                        }}</span
+                      >
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <span [ngClass]="getEcartClass(rapprochement.ecartFinal)">
+                      {{ rapprochement.ecartFinal | number }} FCFA
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getStatutBadgeClass(rapprochement.statut)"
+                    >
+                      {{ rapprochement?.statut }}
+                    </span>
+                  </td>
+                  <td class="text-end" style="min-width: 100px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="viewModel(rapprochement)"
+                        title="Voir Détails du Rapprochement"
+                      >
+                        <i class="las la-eye me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-success"
+                          *ngIf="rapprochement.statut === 'Écart en attente'"
+                          href="javascript:void(0);"
+                          ><i class="las la-check-circle me-2"></i>Forcer
+                          Réconciliation</a
+                        >
+                        <a
+                          class="dropdown-item text-info"
+                          href="javascript:void(0);"
+                          ><i class="las la-file-alt me-2"></i>Voir Fichier
+                          Opérateur ({{ rapprochement.fichierOperateurRef }})</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-handshake"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun rapport de réconciliation trouvé.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,101 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">ID Périodicité</label>
+<input type="number" class="form-control form-control-lg" placeholder="ID (ex: 1)" formControlName="id" />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Code Court</label>
+<input type="text" class="form-control form-control-lg" placeholder="MEN, HEB, etc." formControlName="code" />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Nom/Libellé</label>
+<input type="text" class="form-control form-control-lg" placeholder="Mensuelle" formControlName="nom" />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="statut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Définition de la Périodicité</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+<label class="form-label">ID Périodicité</label>
+<input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Code Court <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="MEN"
+formControlName="code" [class.is-invalid]="isFieldInvalid('code')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('code')">
+{{getErrorMessage('code')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Nom/Libellé <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Mensuelle"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Statut <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="statut"
+[class.is-invalid]="isFieldInvalid('statut')">
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+{{getErrorMessage('statut')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-12 col-sm-12 mb-3">
+<label class="form-label">Description détaillée</label>
+<textarea class="form-control form-control-lg" rows="3" placeholder="Description de l'application de cette périodicité..."
+formControlName="description"></textarea>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Paramètres Techniques</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Jours de Référence (Approximatif) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="30"
+formControlName="joursReference" [class.is-invalid]="isFieldInvalid('joursReference')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('joursReference')">
+{{getErrorMessage('joursReference')}}
+</div>
+<small class="text-muted">Utilisé pour les calculs de conversion ou de projection (ex: 7 pour Hebdomadaire).</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+</button>
+</div>
+</form>
+</section>

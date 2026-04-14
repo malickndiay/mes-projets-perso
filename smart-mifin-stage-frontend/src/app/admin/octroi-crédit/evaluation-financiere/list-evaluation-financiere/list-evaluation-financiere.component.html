@@ -1,0 +1,141 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Liste des Évaluations Financières</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Crédits</a></li>
+            <li class="breadcrumb-item active">Instruction</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal (basé sur agent.pdf) -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Analyses de Capacité de Remboursement</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddEvaluationModal('xl')">
+                <i class="las la-plus me-1"></i> Nouvelle Évaluation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des évaluations -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID (EFL_ID)</th>
+              <th scope="col" sortable="dcrId" (sort)="onSort($event)">Demande (DCR_ID)</th>
+              <th scope="col" sortable="methodeNom" (sort)="onSort($event)">Méthode</th>
+              <th scope="col" class="text-end" sortable="revenuMensuelEstime" (sort)="onSort($event)">Revenu Estimé</th>
+              <th scope="col" class="text-end" sortable="depensesMensuellesEstimees" (sort)="onSort($event)">Dépenses Estimées</th>
+              <th scope="col" class="text-end" sortable="capaciteRemboursementCalculee" (sort)="onSort($event)">Capacité Remb.</th>
+              <th scope="col" sortable="ratioDetteRevenu" (sort)="onSort($event)">Ratio Dette/R.</th>
+              <th scope="col" sortable="conformiteBic" (sort)="onSort($event)">BIC</th>
+              <th scope="col" sortable="scoreQualiteProjet" (sort)="onSort($event)">Score Qualité</th>
+              <th scope="col" sortable="dateEvaluation" (sort)="onSort($event)">Date Évaluation</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (eval of evaluations$ | async; track eval.id) {
+                <tr>
+                  <td><span class="fw-semibold text-primary">{{eval?.id}}</span></td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{eval?.dcrId}}</span>
+                      <small class="text-muted">{{eval?.clientNom}}</small>
+                    </div>
+                  </td>
+                  <td><small>{{eval?.methodeNom}}</small></td>
+                  <td class="text-end">
+                    {{eval?.revenuMensuelEstime | number}} FCFA
+                  </td>
+                  <td class="text-end">
+                    {{eval?.depensesMensuellesEstimees | number}} FCFA
+                  </td>
+                  <td class="text-end">
+                  <span class="fw-bold" [ngClass]="eval?.capaciteRemboursementCalculee < 0 ? 'text-danger' : 'text-success'">
+                    {{eval?.capaciteRemboursementCalculee | number}} FCFA
+                  </span>
+                  </td>
+                  <td>{{eval?.ratioDetteRevenu | number:'1.2-2'}}</td>
+                  <td>
+                  <span class="badge" [ngClass]="getConformiteClass(eval.conformiteBic)">
+                    {{eval?.conformiteBic ? 'VRAI' : 'FAUX'}}
+                  </span>
+                  </td>
+                  <td>
+                  <span class="badge" [ngClass]="getScoreBadgeClass(eval.scoreQualiteProjet)">
+                    {{eval?.scoreQualiteProjet}}
+                  </span>
+                  </td>
+                  <td>{{eval?.dateEvaluation | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <!-- Actions rapides : Références aux autres étapes d'instruction -->
+                      <a href="javascript:void(0);" class="me-2" title="Demande de Crédit" (click)="suivieScoring1(eval.id)">
+                        <i class="las la-file-invoice text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Scoring Client" (click)="suivieScoring(eval.id)">
+                        <i class="las la-star-half-alt text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Avis Conformité Risque" (click)="suivieScoring2(eval.id)">
+                        <i class="las la-balance-scale-right text-primary fs-20"></i>
+                      </a>
+
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewEvaluation(eval)" href="javascript:void(0);"><i
+                          class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditEvaluationModal(eval)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="11">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune évaluation financière trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+<div class="row">
+<div class="col-sm-12">
+<div class="page-title-box">
+<div class="row">
+<div class="col">
+<h4 class="page-title">Alimentation Flux BIC (8.10)</h4>
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="javascript:void(0);">Conformité & Risques</a></li>
+<li class="breadcrumb-item active">Flux BIC</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-12">
+<div class="card">
+<div class="card-header">
+<div class="row align-items-center">
+<div class="col">
+<h4 class="card-title">Suivi de la transmission des données de crédit aux Bureaux d'Information sur le Crédit</h4>
+</div>
+<div class="col-auto">
+<div class="d-flex gap-2">
+<button
+type="button"
+class="btn btn-secondary btn-sm"
+(click)="openSearchModal()"
+title="Rechercher">
+<i class="las la-search"></i>
+</button>
+<button
+type="button"
+class="btn btn-warning btn-sm"
+(click)="exportToExcel()"
+title="Exporter">
+<i class="las la-file-download"></i>
+</button>
+<!-- Le flux est généré par le système, pas d'ajout manuel standard -->
+</div>
+</div>
+</div>
+</div>
+<div class="card-body pt-0">
+<app-table-header />
+<div class="table-responsive">
+<table class="table table-hover mb-0 table-centered">
+<thead class="table-light">
+<tr>
+<th scope="col" sortable="id" (sort)="onSort($event)">Réf. Flux (BAF_ID)</th>
+<th scope="col" sortable="bafPeriode" (sort)="onSort($event)">Période de Référence</th>
+<th scope="col" sortable="bafDateEnvoi" (sort)="onSort($event)">Date d'Envoi au BIC</th>
+<th scope="col" class="text-end" sortable="bafNbEnregistrements" (sort)="onSort($event)">Total Enregistrements</th>
+<th scope="col" class="text-end" sortable="bafNbRejets" (sort)="onSort($event)">Rejets BIC</th>
+<th scope="col" sortable="bafStatut" (sort)="onSort($event)">Statut Global</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+@for (flux of produits$ | async; track flux.id) {
+<tr>
+<td>
+<span class="fw-semibold">{{flux?.id}}</span>
+<small class="d-block text-muted">Agent Resp: {{flux?.nomAgentResponsable}}</small>
+</td>
+<td>
+<span class="fw-semibold">{{flux.bafPeriode | date:'MMMM yyyy'}}</span>
+</td>
+<td>
+<span class="fw-semibold">{{flux.bafDateEnvoi | date:'short'}}</span>
+</td>
+<td class="text-end">
+<span class="fw-semibold">{{flux.bafNbEnregistrements | number}}</span>
+</td>
+<td class="text-end">
+<span class="fw-bold" [ngClass]="{'text-danger': flux.bafNbRejets > 0}">{{flux.bafNbRejets}}</span>
+</td>
+<td>
+<span class="badge" [ngClass]="getStatutBadgeClass(flux.bafStatut)">
+{{flux?.bafStatut}}
+</span>
+<small class="d-block text-muted">{{flux.bafFichierLog}}</small>
+</td>
+<td class="text-end" style="min-width: 150px;">
+<div class="dropdown d-inline-block" ngbDropdown>
+<a class="btn btn-sm btn-soft-primary" (click)="openEditModal(flux)" title="Voir Détails et Log">
+<i class="las la-list-alt me-1"></i>
+</a>
+<a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+<i class="las la-ellipsis-v fs-20 text-muted"></i>
+</a>
+<div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+<a class="dropdown-item text-danger" *ngIf="flux.bafNbRejets > 0" (click)="openEditModal(flux)" href="javascript:void(0);"><i class="las la-exclamation-triangle me-2"></i>Gérer les Rejets (Correction)</a>
+<a class="dropdown-item text-success" *ngIf="flux.bafStatut === 'Rejets en Attente de Correction'" href="javascript:void(0);"><i class="las la-check-circle me-2"></i>Soumettre Correction</a>
+</div>
+</div>
+</td>
+</tr>
+} @empty {
+<tr>
+<td colspan="7">
+<div class="text-center py-5">
+<i class="las la-exchange-alt" style="font-size: 3rem; color: #ccc;"></i>
+<p class="text-muted mt-3">Aucun flux d'alimentation BIC récent n'est enregistré.</p>
+</div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+<app-table-footer [total]="total$" />
+</div>
+</div>
+</div>
+</div>

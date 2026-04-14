@@ -1,0 +1,213 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Planification des Tournées Terrain (12.05)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Distribution et Agences</a>
+            </li>
+            <li class="breadcrumb-item active">Planification Tournée</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Suivi logistique des opérations itinérantes
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddModal('lg')"
+              >
+                <i class="las la-route me-1"></i> Planifier Nouvelle Tournée
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Tournée (TOU_ID)
+                </th>
+                <th scope="col" sortable="nomAgent" (sort)="onSort($event)">
+                  Agent Responsable (ATR_ID)
+                </th>
+                <th
+                  scope="col"
+                  sortable="touDatePrévue"
+                  (sort)="onSort($event)"
+                >
+                  Date Prévue
+                </th>
+                <th
+                  scope="col"
+                  sortable="touObjectifPrincipal"
+                  (sort)="onSort($event)"
+                >
+                  Objectif Principal
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="touMontantDotation"
+                  (sort)="onSort($event)"
+                >
+                  Dotation (Float)
+                </th>
+                <th scope="col" sortable="touStatut" (sort)="onSort($event)">
+                  Statut
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tournee of produits$ | async; track tournee.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ tournee?.id }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ tournee?.nomAgent }}</span>
+                    <small class="d-block text-muted"
+                      >ID: {{ tournee?.atrId }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      tournee.touDatePrevue | date: 'dd/MM/yyyy'
+                    }}</span>
+                    <small class="d-block text-muted"
+                      >Remontée :
+                      {{
+                        tournee.touDateRemonteeFonds | date: 'shortTime'
+                      }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      tournee?.touObjectifPrincipal
+                    }}</span>
+                    <small
+                      class="d-block text-muted text-truncate"
+                      style="max-width: 250px"
+                      >Itinéraire :
+                      {{ tournee?.touDescriptionItineraire }}</small
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold"
+                      >{{ tournee.touMontantDotation | number }} FCFA</span
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getStatutBadgeClass(tournee.touStatut)"
+                    >
+                      {{ tournee?.touStatut }}
+                    </span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openEditModal(tournee)"
+                        title="Voir/Modifier la Fiche"
+                      >
+                        <i class="las la-map-marker-alt me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-info"
+                          href="javascript:void(0);"
+                          ><i class="las la-list-alt me-2"></i>Suivi des Visites
+                          (12.06)</a
+                        >
+                        <a
+                          class="dropdown-item text-warning"
+                          *ngIf="tournee.touStatut !== 'Terminée'"
+                          href="javascript:void(0);"
+                          ><i class="las la-redo-alt me-2"></i>Clôturer /
+                          Remonter Fonds</a
+                        >
+                        <div class="dropdown-divider"></div>
+                        <a
+                          class="dropdown-item text-danger"
+                          *ngIf="tournee.touStatut === 'Planifiée'"
+                          href="javascript:void(0);"
+                          ><i class="las la-times-circle me-2"></i>Annuler la
+                          Tournée</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-route"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucune tournée de terrain n'est planifiée ou
+                        enregistrée.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

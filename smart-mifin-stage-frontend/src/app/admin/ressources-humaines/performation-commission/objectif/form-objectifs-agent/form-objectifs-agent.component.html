@@ -1,0 +1,117 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Période</label>
+<input type="month" class="form-control form-control-lg" formControlName="objPeriode" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type d'Objectif</label>
+<select class="form-select form-select-lg" formControlName="objType">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesObjectif" [value]="type">{{type}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Assignation et Suivi de Performance (7.06)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Employé Assigné (PER_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="perId"
+[class.is-invalid]="isFieldInvalid('perId')">
+<option [value]="null">Sélectionner l'employé...</option>
+<option *ngFor="let employe of employes" [value]="employe.id">{{employe.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('perId')">
+{{getErrorMessage('perId')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Période de l'Objectif (OBJ_PERIODE) <small style="color: red;">*</small></label>
+<input type="month" class="form-control form-control-lg"
+formControlName="objPeriode" [class.is-invalid]="isFieldInvalid('objPeriode')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('objPeriode')">
+{{getErrorMessage('objPeriode')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-8 col-sm-12 mb-3">
+<label class="form-label">Type d'Objectif (OBJ_TYPE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="objType"
+[class.is-invalid]="isFieldInvalid('objType')">
+<option [value]="null">Sélectionner un indicateur...</option>
+<option *ngFor="let type of typesObjectif" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('objType')">
+{{getErrorMessage('objType')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Valeur Cible (OBJ_VALEUR_CIBLE) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" [placeholder]="getUnit(form.get('objType')?.value)"
+formControlName="objValeurCible" [class.is-invalid]="isFieldInvalid('objValeurCible')" step="any" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('objValeurCible')">
+{{getErrorMessage('objValeurCible')}}
+</div>
+<small class="text-muted">{{getUnit(form.get('objType')?.value)}}</small>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-warning border-bottom pb-2">Suivi et Validation de la Réalisation</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Valeur Réalisée (OBJ_VALEUR_REALISEE) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg"
+formControlName="objValeurRealisee" [class.is-invalid]="isFieldInvalid('objValeurRealisee')" step="any" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('objValeurRealisee')">
+{{getErrorMessage('objValeurRealisee')}}
+</div>
+<small class="text-muted">Mise à jour automatique ou manuelle après la période.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Pourcentage d'Atteinte</label>
+<input type="text" class="form-control form-control-lg bg-light" [value]="(form.get('objPourcentageAtteinte')?.value || 0) | percent:'1.0-2'" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Prime Associée (OBJ_PRIME_ASSOCIEE)</label>
+<input type="number" class="form-control form-control-lg" formControlName="objPrimeAssociee" />
+<small class="text-muted">Peut être ajustée manuellement si le système calcule une prime.</small>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Validation (OBJ_DATE_VALIDATION)</label>
+<input type="date" class="form-control form-control-lg" formControlName="objDateValidation" />
+<small class="text-muted">Validation finale par le supérieur hiérarchique [3].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid && !isEditMode" (click)="save()">
+{{ isEditMode ? 'Mettre à jour la Réalisation' : 'Assigner l\'Objectif' }}
+</button>
+</div>
+</form>
+</section>

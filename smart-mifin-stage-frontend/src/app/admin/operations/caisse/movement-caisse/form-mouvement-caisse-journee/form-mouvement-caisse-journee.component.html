@@ -1,0 +1,194 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Réf. Mouvement (MCJ_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="MJ001"
+          formControlName="id"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Guichet Caisse (CAI_ID)</label>
+        <select class="form-select form-select-lg" formControlName="caiId">
+          <option [value]="null">Toutes les Caisses</option>
+          <option *ngFor="let caisse of caisses" [value]="caisse.id">
+            {{ caisse.nom }} ({{ caisse.agence }})
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type Mouvement</label>
+        <select class="form-select form-select-lg" formControlName="mcjType">
+          <option [value]="null">Tous</option>
+          <option value="Approvisionnement">Approvisionnement</option>
+          <option value="Délestage">Délestage</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Enregistrement d'un {{ defaultType }} de Caisse (4.03)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date et Heure du Mouvement <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="mcjDateHeure"
+          [class.is-invalid]="isFieldInvalid('mcjDateHeure')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('mcjDateHeure')">
+          {{ getErrorMessage('mcjDateHeure') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Guichet Caisse Cible (CAI_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="caiId"
+          [class.is-invalid]="isFieldInvalid('caiId')"
+        >
+          <option [value]="null">Sélectionner un guichet...</option>
+          <option *ngFor="let caisse of caisses" [value]="caisse.id">
+            {{ caisse.nom }} ({{ caisse.agence }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('caiId')">
+          {{ getErrorMessage('caiId') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Mouvement</label>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          formControlName="mcjType"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Montant et Traçabilité</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Montant du Mouvement (FCFA)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="500000"
+          formControlName="mcjMontant"
+          [class.is-invalid]="isFieldInvalid('mcjMontant')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('mcjMontant')">
+          {{ getErrorMessage('mcjMontant') }}
+        </div>
+      </div>
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >{{
+            defaultType === 'Approvisionnement'
+              ? 'Source des Fonds'
+              : 'Destination des Fonds'
+          }}
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Coffre-fort / Compte Bancaire BNQ001"
+          formControlName="mcjDestinationSource"
+          [class.is-invalid]="isFieldInvalid('mcjDestinationSource')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('mcjDestinationSource')"
+        >
+          {{ getErrorMessage('mcjDestinationSource') }}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agent Responsable (Autorisation)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="mcjUtilisateurResponsable"
+          [class.is-invalid]="isFieldInvalid('mcjUtilisateurResponsable')"
+        >
+          <option [value]="null">Sélectionner un superviseur...</option>
+          <option *ngFor="let user of utilisateurs" [value]="user.id">
+            {{ user.nom }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('mcjUtilisateurResponsable')"
+        >
+          {{ getErrorMessage('mcjUtilisateurResponsable') }}
+        </div>
+        <small class="text-muted"
+          >L'agent qui autorise le mouvement (double validation).</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Écriture Comptable Générée (ECR_COMPTA_ID)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          formControlName="ecrComptaId"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        Enregistrer le Mouvement
+      </button>
+    </div>
+  </form>
+</section>

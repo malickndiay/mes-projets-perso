@@ -1,0 +1,97 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Ratio (RAT_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="1 (Liquidité)" formControlName="ratId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Calcul (Minimum)</label>
+<input type="date" class="form-control form-control-lg" formControlName="rpcDateCalculMin" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut de Conformité</label>
+<select class="form-select form-select-lg" formControlName="rpcStatutConforme">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Détail du Calcul Prudentiel (8.04)</h5>
+</div>
+</div>
+
+<div class="row bg-light p-3 mb-4 rounded">
+<div class="col-md-8 col-sm-12 mb-3">
+<label class="form-label">Nom du Ratio (RPC_ID: {{modelData?.id}})</label>
+<input type="text" class="form-control form-control-lg fw-bold" formControlName="nomRatio" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Calcul (RPC_DATE_CALCUL)</label>
+<input type="text" class="form-control form-control-lg" formControlName="rpcDateCalcul" readonly />
+</div>
+</div>
+
+<div class="row mb-4">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Valeur Calculée (RPC_VALEUR_CALCULEE)</label>
+<input type="text" class="form-control form-control-lg fs-4" [value]="modelData?.rpcValeurCalculee | percent:'1.2-2'" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Seuil Minimum Réglementaire</label>
+@if (modelData?.rpcSeuilMinRegle || modelData?.rpcSeuilMinRegle === 0) {
+<input type="text" class="form-control form-control-lg bg-info-subtle" [value]="modelData?.rpcSeuilMinRegle | percent:'1.2-2'" readonly />
+} @else {
+<input type="text" class="form-control form-control-lg bg-secondary-subtle" value="N/A (Plafond seulement)" readonly />
+}
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Seuil Maximum Réglementaire</label>
+@if (modelData?.rpcSeuilMaxRegle) {
+<input type="text" class="form-control form-control-lg bg-danger-subtle" [value]="modelData?.rpcSeuilMaxRegle | percent:'1.2-2'" readonly />
+} @else {
+<input type="text" class="form-control form-control-lg bg-secondary-subtle" value="N/A (Seuil min seulement)" readonly />
+}
+</div>
+</div>
+
+<div class="row mb-4 p-3 border rounded" [ngClass]="{'border-danger': isViolation()}">
+<div class="col-md-6 col-sm-12">
+<label class="form-label">Statut de Conformité</label>
+<input type="text" class="form-control form-control-lg fs-5" [ngClass]="getStatutClass(modelData?.rpcStatutConforme)" formControlName="rpcStatutConforme" readonly />
+</div>
+<div class="col-md-6 col-sm-12">
+<label class="form-label">Écart par rapport au Seuil (RPC_DIFFÉRENCE_SEUIL)</label>
+<input type="text" class="form-control form-control-lg fs-5" [ngClass]="{'text-danger': modelData?.rpcDifferenceSeuil < 0, 'text-success': modelData?.rpcDifferenceSeuil >= 0}" [value]="modelData?.rpcDifferenceSeuil | percent:'1.2-2'" readonly />
+<small class="text-muted">Écart positif = Marge de conformité. Écart négatif = Violation/Dépassement.</small>
+</div>
+</div>
+
+<div class="row">
+<div class="col-12 mb-3">
+<label class="form-label">Piste d'Audit (RPC_PISTE_AUDIT)</label>
+<textarea class="form-control" rows="2" formControlName="rpcPisteAudit" readonly></textarea>
+<small class="text-muted">Référence aux données comptables et opérationnelles (Grand Livre) utilisées pour le calcul.</small>
+</div>
+</div>
+
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-danger" *ngIf="isViolation()" (click)="close()">
+<i class="las la-exclamation-triangle me-1"></i> Générer Violation (8.05)
+</button>
+</div>
+</form>
+</section>

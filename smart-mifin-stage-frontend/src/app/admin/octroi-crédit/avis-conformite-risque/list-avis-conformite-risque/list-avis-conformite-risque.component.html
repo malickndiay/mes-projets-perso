@@ -1,0 +1,125 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Avis de Conformité et de Risque</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Analyse Crédit</a></li>
+            <li class="breadcrumb-item active">Contrôles Prudentiels</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Historique des Contrôles (ACR)</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddAvisModal('xl')">
+                <i class="las la-plus me-1"></i> Nouveau Contrôle
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des avis de conformité -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="acrId" (sort)="onSort($event)">ID Avis</th>
+              <th scope="col" sortable="dcrId" (sort)="onSort($event)">Demande (DCR_ID)</th>
+              <th scope="col" sortable="acrControleType" (sort)="onSort($event)">Type de Contrôle</th>
+              <th scope="col" sortable="acrDateControle" (sort)="onSort($event)">Date Contrôle</th>
+              <th scope="col" sortable="acrResultatConforme" (sort)="onSort($event)">Conformité</th>
+              <th scope="col" class="text-end" sortable="acrCalculTeg" (sort)="onSort($event)">TEG Calculé (%)</th>
+              <th scope="col" class="text-end" sortable="acrAvisFinal" (sort)="onSort($event)">Avis Final</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (avis of avis$ | async; track avis.acrId) {
+                <tr>
+                  <td><small>{{avis?.acrId}}</small></td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{avis?.dcrId}}</span>
+                      <small class="text-muted" *ngIf="avis?.nomDemandeCredit">{{avis?.nomDemandeCredit}}</small>
+                    </div>
+                  </td>
+                  <td><small class="fw-semibold">{{avis?.acrControleType}}</small></td>
+                  <td>{{avis?.acrDateControle | date:'dd/MM/yyyy HH:mm'}}</td>
+                  <td>
+                  <span class="badge"
+                        [ngClass]="avis?.acrResultatConforme ? 'bg-success' : 'bg-danger'">
+                    {{avis?.acrResultatConforme ? 'CONFORME [2]' : 'NON CONFORME [2]'}}
+                  </span>
+                  </td>
+                  <td class="text-end">
+                    <span *ngIf="avis.acrCalculTeg">{{avis.acrCalculTeg | number:'1.1-2'}}%</span>
+                    <span class="text-muted" *ngIf="avis.acrControleType !== 'TEG/Usure'">N/A</span>
+                  </td>
+                  <td class="text-end">
+                  <span class="badge"
+                        [ngClass]="getAvisBadgeClass(avis.acrAvisFinal, avis.acrResultatConforme)">
+                    {{avis?.acrAvisFinal}} [3]
+                  </span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Pièce Justificative">
+                        <i class="las la-file-alt text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewAvis(avis)"
+                           href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditAvisModal(avis)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucun avis de conformité trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,240 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agence de Rattachement (AGE_ID)</label>
+        <select class="form-select form-select-lg" formControlName="ageId">
+          <option [value]="null">Toutes les Agences</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut KYC/Agrément</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="atrKycStatut"
+        >
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of kycStatuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Opérationnel</label>
+        <select class="form-select form-select-lg" formControlName="atrStatut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsOperationnels" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Informations Générales de l'Agent Terrain (12.04)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom Complet de l'Agent/Entité (ATR_NOM_COMPLET)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="SARR Amadou ou Alioune Collecteur"
+          formControlName="atrNomComplet"
+          [class.is-invalid]="isFieldInvalid('atrNomComplet')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('atrNomComplet')">
+          {{ getErrorMessage('atrNomComplet') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Employé Interne Lié (PER_ID)
+          <small style="color: red">*</small></label
+        >
+        <select class="form-select form-select-lg" formControlName="perId">
+          <option [value]="null">Agent Externe (AUCUN PER_ID)</option>
+          <option *ngFor="let employe of employesInternes" [value]="employe.id">
+            {{ employe.nom }} (ID: {{ employe.id }})
+          </option>
+        </select>
+        <small class="text-muted"
+          >Laisser NULL si l'agent est un partenaire externe ou un collecteur
+          non salarié [1].</small
+        >
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agence de Rattachement (AGE_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="ageId"
+          [class.is-invalid]="isFieldInvalid('ageId')"
+        >
+          <option [value]="null">Sélectionner l'agence...</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ageId')">
+          {{ getErrorMessage('ageId') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut Opérationnel (ATR_STATUT)
+          <small style="color: red">*</small></label
+        >
+        <select class="form-select form-select-lg" formControlName="atrStatut">
+          <option *ngFor="let statut of statutsOperationnels" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Numéro de Série Terminal (ATR_DEVICE_SERIAL)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="TERM-X890"
+          formControlName="atrDeviceSerial"
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Paramètres Financiers et Conformité
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Plafond Max Transaction (ATR_LIMITE_MAX_TRANSACTION)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="500000"
+          formControlName="atrLimiteMaxTransaction"
+          [class.is-invalid]="isFieldInvalid('atrLimiteMaxTransaction')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('atrLimiteMaxTransaction')"
+        >
+          {{ getErrorMessage('atrLimiteMaxTransaction') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Taux de Commission (%) (ATR_TAUX_COMMISSION)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="2.0"
+          step="0.1"
+          formControlName="atrTauxCommission"
+          [class.is-invalid]="isFieldInvalid('atrTauxCommission')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('atrTauxCommission')"
+        >
+          {{ getErrorMessage('atrTauxCommission') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Réf. Compte Flottant (ATR_FLOTTANT_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="FLT-005 / Cpt Bancaire"
+          formControlName="atrFlottantId"
+        />
+        <small class="text-muted"
+          >Référence au compte de trésorerie/float (4.06) [2].</small
+        >
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut KYC/Agrément <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="atrKycStatut"
+          [class.is-invalid]="isFieldInvalid('atrKycStatut')"
+        >
+          <option *ngFor="let statut of kycStatuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date d'Agrément/Validation (ATR_DATE_AGREMENT)</label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="atrDateAgrement"
+        />
+        <small class="text-muted"
+          >Date légale d'autorisation d'opérer [2].</small
+        >
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Mettre à jour la Fiche Agent'
+            : "Enregistrer l'Agent Terrain"
+        }}
+      </button>
+    </div>
+  </form>
+</section>

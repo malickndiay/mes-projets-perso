@@ -1,0 +1,221 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agent (ATR_ID)</label>
+        <select class="form-select form-select-lg" formControlName="atrId">
+          <option [value]="null">Tous les Agents</option>
+          <option *ngFor="let agent of agentsTerrain" [value]="agent.id">
+            {{ agent.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type d'Activité</label>
+        <select class="form-select form-select-lg" formControlName="visType">
+          <option [value]="null">Tous les Types</option>
+          <option *ngFor="let type of typesVisite" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut de Synchronisation</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="visStatutSynchro"
+        >
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsSynchro" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Détails de l'Interaction Terrain (12.06)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agent de Terrain (ATR_ID) <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="atrId"
+          [class.is-invalid]="isFieldInvalid('atrId')"
+        >
+          <option [value]="null">Sélectionner l'agent...</option>
+          <option *ngFor="let agent of agentsTerrain" [value]="agent.id">
+            {{ agent.nom }} ({{ agent.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('atrId')">
+          {{ getErrorMessage('atrId') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Client Cible (CLI_ID)</label>
+        <select class="form-select form-select-lg" formControlName="cliId">
+          <option [value]="null">Prospection (Aucun client spécifique)</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.nom }} ({{ client.id }})
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Tournée Associée (TOU_ID)</label>
+        <select class="form-select form-select-lg" formControlName="touId">
+          <option [value]="null">Action Ad-hoc (Hors tournée)</option>
+          <option *ngFor="let tournee of tournees" [value]="tournee.id">
+            {{ tournee.id }} - {{ tournee.objectif }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date et Heure Réelle (VIS_DATE_HEURE_RÉELLE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="visDateHeureReelle"
+          [class.is-invalid]="isFieldInvalid('visDateHeureReelle')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('visDateHeureReelle')"
+        >
+          {{ getErrorMessage('visDateHeureReelle') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type d'Activité (VIS_TYPE) <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="visType"
+          [class.is-invalid]="isFieldInvalid('visType')"
+        >
+          <option *ngFor="let type of typesVisite" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('visType')">
+          {{ getErrorMessage('visType') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Réf. Transaction (TRX_ID) (Si transaction)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="T015"
+          formControlName="trxId"
+        />
+        <small class="text-muted"
+          >Si VIS_TYPE = Transaction, référence à C.4.01.</small
+        >
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-warning border-bottom pb-2">
+          Rapport et Preuve Logistique
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >Rapport Texte (VIS_RAPPORT_TEXTE)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="visRapportTexte"
+          [class.is-invalid]="isFieldInvalid('visRapportTexte')"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('visRapportTexte')">
+          {{ getErrorMessage('visRapportTexte') }}
+        </div>
+        <small class="text-muted"
+          >Rapport synthétique de l'interaction (226).</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Géolocalisation Réelle (VIS_GEOLOCALISATION_RÉELLE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="14.693, -17.448"
+          formControlName="visGeolocalisationReelle"
+          [class.is-invalid]="isFieldInvalid('visGeolocalisationReelle')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('visGeolocalisationReelle')"
+        >
+          {{ getErrorMessage('visGeolocalisationReelle') }}
+        </div>
+        <small class="text-muted">Coordonnées GPS capturées (226).</small>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut de Synchronisation <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="visStatutSynchro"
+        >
+          <option *ngFor="let statut of statutsSynchro" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour le Rapport' : 'Enregistrer la Visite' }}
+      </button>
+    </div>
+  </form>
+</section>

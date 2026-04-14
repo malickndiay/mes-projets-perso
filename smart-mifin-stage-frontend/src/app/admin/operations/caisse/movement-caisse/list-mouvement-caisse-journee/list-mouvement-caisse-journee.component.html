@@ -1,0 +1,215 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">
+            Mouvements de Caisse (Approvisionnement/Délestage)
+          </h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Gestion des Opérations</a>
+            </li>
+            <li class="breadcrumb-item active">
+              Mouvement Caisse Journée (4.03)
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Journal des mouvements de fonds des guichets
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-success btn-sm"
+                (click)="openAddModal('Approvisionnement', 'md')"
+              >
+                <i class="las la-plus me-1"></i> Approvisionnement
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="openAddModal('Délestage', 'md')"
+              >
+                <i class="las la-minus me-1"></i> Délestage
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Mouvement
+                </th>
+                <th scope="col" sortable="mcjDateHeure" (sort)="onSort($event)">
+                  Date/Heure
+                </th>
+                <th scope="col" sortable="nomCaisse" (sort)="onSort($event)">
+                  Guichet Caisse (CAI_ID)
+                </th>
+                <th scope="col" sortable="mcjType" (sort)="onSort($event)">
+                  Type Mouvement
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="mcjMontant"
+                  (sort)="onSort($event)"
+                >
+                  Montant (FCFA)
+                </th>
+                <th
+                  scope="col"
+                  sortable="mcjDestinationSource"
+                  (sort)="onSort($event)"
+                >
+                  Destination / Source
+                </th>
+                <th
+                  scope="col"
+                  sortable="nomUtilisateurResponsable"
+                  (sort)="onSort($event)"
+                >
+                  Responsable
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (mouvement of produits$ | async; track mouvement.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ mouvement?.id }}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{
+                        mouvement.mcjDateHeure | date: 'dd/MM/yyyy'
+                      }}</span>
+                      <small class="text-muted">{{
+                        mouvement.mcjDateHeure | date: 'HH:mm'
+                      }}</small>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ mouvement?.nomCaisse }}</span>
+                    <small class="d-block text-muted"
+                      >ID: {{ mouvement?.caiId }}</small
+                    >
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getTypeBadgeClass(mouvement.mcjType)"
+                    >
+                      {{ mouvement?.mcjType }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold text-primary">{{
+                      mouvement.mcjMontant | number
+                    }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      mouvement?.mcjDestinationSource
+                    }}</span>
+                  </td>
+                  <td>
+                    <small>{{ mouvement?.nomUtilisateurResponsable }}</small>
+                  </td>
+                  <td class="text-end" style="min-width: 100px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="viewModel(mouvement)"
+                        title="Voir Détails & Écriture"
+                      >
+                        <i class="las la-eye me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-info"
+                          *ngIf="mouvement.ecrComptaId"
+                          href="javascript:void(0);"
+                          ><i class="las la-file-invoice-dollar me-2"></i>Voir
+                          Écriture GL ({{ mouvement.ecrComptaId }})</a
+                        >
+                        <div class="dropdown-divider"></div>
+                        <a
+                          class="dropdown-item text-danger"
+                          href="javascript:void(0);"
+                          ><i class="las la-trash-alt me-2"></i>Annuler le
+                          Mouvement</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-exchange-alt"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun mouvement de caisse enregistré pour cette journée.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

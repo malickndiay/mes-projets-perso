@@ -1,0 +1,137 @@
+<!-- form-reclamation-client.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier la Réclamation Client' : 'Nouvelle Réclamation Client' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant de la réclamation</label>
+                <input type="text" class="form-control" formControlName="id" readonly />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Client réclamant <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="cliId" [class.is-invalid]="isFieldInvalid('cliId')">
+                    <option value="">Sélectionner un client</option>
+                    <option *ngFor="let client of clients" [value]="client.id">
+                        {{client.nom}} {{client.prenom || ''}} - {{client.telephone}}
+                    </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('cliId')">{{getErrorMessage('cliId')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Canal d'origine <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="canal" [class.is-invalid]="isFieldInvalid('canal')">
+                    <option value="">Sélectionner un canal</option>
+                    <option value="TELEPHONE">Téléphone</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="AGENCE">Agence</option>
+                    <option value="PORTAIL_CLIENT">Portail client</option>
+                    <option value="COURRIER">Courrier</option>
+                    <option value="RESEAUX_SOCIAUX">Réseaux sociaux</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('canal')">{{getErrorMessage('canal')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Catégorie de la réclamation <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="type" [class.is-invalid]="isFieldInvalid('type')">
+                    <option value="">Sélectionner une catégorie</option>
+                    <option value="ERREUR_TRANSACTION">Erreur transaction</option>
+                    <option value="PROBLEME_PRET">Problème prêt</option>
+                    <option value="FRAIS_INCORRECTS">Frais incorrects</option>
+                    <option value="SERVICE_CLIENT">Service client</option>
+                    <option value="DELAI_TRAITEMENT">Délai traitement</option>
+                    <option value="PRODUIT_NON_CONFORME">Produit non conforme</option>
+                    <option value="AUTRE">Autre</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">{{getErrorMessage('type')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Numéro de référence</label>
+                <input type="text" class="form-control" formControlName="numeroReference" readonly />
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Description détaillée <span class="text-danger">*</span></label>
+                <textarea class="form-control" formControlName="description" rows="5" 
+                          placeholder="Décrivez la réclamation en détail..." 
+                          [class.is-invalid]="isFieldInvalid('description')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('description')">{{getErrorMessage('description')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut de traitement <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="statut" [class.is-invalid]="isFieldInvalid('statut')">
+                    <option value="OUVERTE">Ouverte</option>
+                    <option value="EN_COURS">En cours</option>
+                    <option value="ESCALADE">Escalade</option>
+                    <option value="RESOLUE">Résolue</option>
+                    <option value="CLOTUREE">Clôturée</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">{{getErrorMessage('statut')}}</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Niveau de priorité <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="priorite" [class.is-invalid]="isFieldInvalid('priorite')">
+                    <option value="FAIBLE">Faible</option>
+                    <option value="NORMALE">Normale</option>
+                    <option value="ELEVEE">Elevée</option>
+                    <option value="URGENTE">Urgente</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('priorite')">{{getErrorMessage('priorite')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Agent en charge</label>
+                <select class="form-select" formControlName="agentResponsableId">
+                    <option value="">Sélectionner un agent</option>
+                    <option value="1">Agent 1</option>
+                    <option value="2">Agent 2</option>
+                    <option value="3">Agent 3</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date limite de résolution (SLA) <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="delaiResolution"
+                       [class.is-invalid]="isFieldInvalid('delaiResolution')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('delaiResolution')">{{getErrorMessage('delaiResolution')}}</div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date et heure de soumission <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="dateSoumission"
+                       [class.is-invalid]="isFieldInvalid('dateSoumission')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('dateSoumission')">{{getErrorMessage('dateSoumission')}}</div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

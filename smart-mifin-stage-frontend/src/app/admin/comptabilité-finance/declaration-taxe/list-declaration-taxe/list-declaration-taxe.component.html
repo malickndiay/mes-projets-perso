@@ -1,0 +1,153 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Suivi des Déclarations Fiscales</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Déclarations Taxes</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Déclarations Périodiques</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher / Filtrer">
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-info btn-sm"
+                title="Générer Déclaration">
+                <i class="las la-file-alt"></i> Générer Fichier
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddDtxModal('lg')">
+                <i class="las la-plus me-1"></i> Nouvelle Déclaration
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des Déclarations de Taxe -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID</th>
+              <th scope="col" sortable="taxNom" (sort)="onSort($event)">Type de Taxe</th>
+              <th scope="col" sortable="periode" (sort)="onSort($event)">Période Déclarée</th>
+              <th scope="col" sortable="dateDepot" (sort)="onSort($event)">Date Dépôt</th>
+              <th scope="col" class="text-end" sortable="montantDu" (sort)="onSort($event)">Montant Dû (FCFA)</th>
+              <th scope="col" class="text-end" sortable="montantPaye" (sort)="onSort($event)">Montant Payé (FCFA)</th>
+              <th scope="col" class="text-end" sortable="ecart" (sort)="onSort($event)">Écart (Dû - Payé)</th>
+              <th scope="col" sortable="statut" (sort)="onSort($event)">Statut</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (dtx of declarations$ | async; track dtx.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{dtx?.id}}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{dtx?.taxNom}}</span>
+                      <small class="text-muted">Cpte GL: {{dtx?.pccComptable}}</small>
+                    </div>
+                  </td>
+                  <td>{{dtx?.periode | date:'MM/yyyy'}}</td>
+                  <td>
+                    <span *ngIf="dtx?.dateDepot">{{dtx?.dateDepot | date:'dd/MM/yyyy'}}</span>
+                    <span *ngIf="!dtx?.dateDepot" class="text-danger">Non déposé</span>
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold">{{dtx?.montantDu | number}}</span>
+                  </td>
+                  <td class="text-end">
+<span class="text-success fw-semibold">
+{{dtx?.montantPaye | number}}
+</span>
+                  </td>
+                  <td class="text-end">
+<span class="fw-semibold" [ngClass]="getEcart(dtx.montantDu, dtx.montantPaye) > 0 ? 'text-danger' : 'text-success'">
+{{getEcart(dtx.montantDu, dtx.montantPaye) | number}}
+</span>
+                  </td>
+                  <td>
+<span class="badge" [ngClass]="getStatutBadgeClass(dtx.statut)">
+{{dtx?.statut}}
+</span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Fichier Déclaration (PDF)">
+                        <i class="las la-file-pdf text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);"
+                         role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewDeclaration(dtx)"
+                           href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir détails</a>
+                        <a *ngIf="dtx.statut !== 'Payée'" class="dropdown-item text-success"
+                           href="javascript:void(0);"><i class="las la-credit-card me-2"></i>Enregistrer Paiement</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditDtxModal(dtx)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i class="las la-
+trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune déclaration fiscale trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,148 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Profil Institutionnel (P.34)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Paramétrage</a>
+            </li>
+            <li class="breadcrumb-item active">Structure Globale de l'IMF</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Informations Légales et Réglementaires de l'Institution (INST_ID
+              1)
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              @if (produits$ | async; as structures) {
+                @if (structures.length > 0) {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="openEditModal(structures[0])"
+                  >
+                    <i class="las la-edit me-1"></i> Modifier le Profil
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" style="width: 30%">Attribut</th>
+                <th scope="col" style="width: 40%">Valeur</th>
+                <th scope="col" style="width: 30%">Référence</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (produits$ | async; as structures) {
+                @if (structures.length > 0) {
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Dénomination Légale (INST_NOM)</span
+                      >
+                    </td>
+                    <td>{{ structures[0].instNom }}</td>
+                    <td>MicroFinance Sahel [4]</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Code Prudentiel (INST_CODE_PRUDENTIEL)</span
+                      >
+                    </td>
+                    <td>{{ structures[0].instCodePrudentiel }}</td>
+                    <td>Code d'identification unique [2].</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Catégorie EMF (INST_CATÉGORIE_EMF)</span
+                      >
+                    </td>
+                    <td>Catégorie {{ structures[0].instCategorieEmf }}</td>
+                    <td>Classification nationale [3].</td>
+                  </tr>
+                  <tr>
+                    <td><span class="fw-semibold">Autorité Monétaire</span></td>
+                    <td>{{ structures[0].instAutoriteMonetaire }}</td>
+                    <td>Ex: BCEAO [3].</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Date d'Agrément (INST_DATE_AGRÉMENT)</span
+                      >
+                    </td>
+                    <td>
+                      {{ structures[0].instDateAgrement | date: 'fullDate' }}
+                    </td>
+                    <td>Date d'autorisation d'opérer [3].</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Capital Social (INST_CAPITAL_SOCIAL)</span
+                      >
+                    </td>
+                    <td>
+                      <span class="fw-bold"
+                        >{{ structures[0].instCapitalSocial | number }}
+                        {{ structures[0].instDevisePrincipale }}</span
+                      >
+                    </td>
+                    <td>Pour calcul des ratios prudentiels [3].</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="fw-semibold"
+                        >Devise Principale (INST_DEVISE_PRINCIPALE)</span
+                      >
+                    </td>
+                    <td>{{ structures[0].instDevisePrincipale }}</td>
+                    <td>Code de la devise (XOF) [3].</td>
+                  </tr>
+                } @else {
+                  <tr>
+                    <td colspan="3">
+                      <div class="text-center py-5">
+                        <i
+                          class="las la-building"
+                          style="font-size: 3rem; color: #ccc"
+                        ></i>
+                        <p class="text-muted mt-3">
+                          Le profil institutionnel n'est pas encore configuré
+                          (P.34).
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

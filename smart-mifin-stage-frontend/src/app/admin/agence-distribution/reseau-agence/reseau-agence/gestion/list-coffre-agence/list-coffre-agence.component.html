@@ -1,0 +1,222 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Gestion des Coffres d'Agence (12.03)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Distribution et Agences</a>
+            </li>
+            <li class="breadcrumb-item active">Coffres et Trésorerie</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Suivi des fonds physiques en réserve (Coffres-forts)
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <!-- Pas de bouton "Ajouter" car 1 coffre par agence, en général -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Coffre (COF_ID)
+                </th>
+                <th scope="col" sortable="nomAgence" (sort)="onSort($event)">
+                  Agence de Rattachement (AGE_ID)
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="cofSoldeActuel"
+                  (sort)="onSort($event)"
+                >
+                  Solde Actuel (FCFA)
+                </th>
+                <th
+                  scope="col"
+                  class="text-end"
+                  sortable="cofCapaciteMax"
+                  (sort)="onSort($event)"
+                >
+                  Capacité Max
+                </th>
+                <th
+                  scope="col"
+                  sortable="cofStatutVerrouillage"
+                  (sort)="onSort($event)"
+                >
+                  Statut Sécurité
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (coffre of produits$ | async; track coffre.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ coffre?.id }}</span>
+                    <small class="d-block text-muted"
+                      >GL: {{ coffre?.cofCompteComptable }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ coffre?.nomAgence }}</span>
+                    <small class="d-block text-muted"
+                      >Double Clé: {{ coffre?.cofDoubleCleId }}</small
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span
+                      class="fs-5"
+                      [ngClass]="
+                        getSoldeDangerClass(
+                          coffre.cofSoldeActuel,
+                          coffre.cofCapaciteMax
+                        )
+                      "
+                    >
+                      {{ coffre.cofSoldeActuel | number }}
+                    </span>
+                    <small class="d-block text-muted"
+                      >{{
+                        getSoldePercent(
+                          coffre.cofSoldeActuel,
+                          coffre.cofCapaciteMax
+                        ) | number: '1.1-1'
+                      }}% de Capacité</small
+                    >
+                  </td>
+                  <td class="text-end">
+                    <span class="fw-semibold">{{
+                      coffre.cofCapaciteMax | number
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="
+                        getVerrouillageBadgeClass(coffre.cofStatutVerrouillage)
+                      "
+                    >
+                      {{
+                        coffre.cofStatutVerrouillage
+                          ? 'VERROUILLÉ'
+                          : 'DÉVERROUILLÉ (ALERTE)'
+                      }}
+                    </span>
+                    <small class="d-block text-muted"
+                      >Dernier Inv.:
+                      {{
+                        coffre.cofDateDernierInventaire | date: 'short'
+                      }}</small
+                    >
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openEditModal(coffre)"
+                        title="Gérer les Paramètres"
+                      >
+                        <i class="las la-cog me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-success"
+                          href="javascript:void(0);"
+                          ><i class="las la-boxes me-2"></i>Enregistrer
+                          Inventaire Physique</a
+                        >
+                        <a
+                          class="dropdown-item text-info"
+                          href="javascript:void(0);"
+                          ><i class="las la-exchange-alt me-2"></i>Voir
+                          Mouvements de Caisse (4.03)</a
+                        >
+                        <div class="dropdown-divider"></div>
+                        <a
+                          class="dropdown-item text-danger"
+                          *ngIf="
+                            getSoldePercent(
+                              coffre.cofSoldeActuel,
+                              coffre.cofCapaciteMax
+                            ) > 0
+                          "
+                          href="javascript:void(0);"
+                          ><i class="las la-truck-loading me-2"></i>Délestage
+                          vers Banque</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-lock"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun coffre-fort d'agence enregistré.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

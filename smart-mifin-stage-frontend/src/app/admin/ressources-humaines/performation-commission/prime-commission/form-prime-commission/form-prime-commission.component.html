@@ -1,0 +1,112 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé (PER_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="AG001" formControlName="perId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Période de Référence</label>
+<input type="month" class="form-control form-control-lg" formControlName="priPeriode" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Réf. Fiche de Paie (FIP_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="FP001" formControlName="fipId" />
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Détails du Calcul de Prime/Commission (7.07)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Employé Bénéficiaire (PER_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="perId"
+[class.is-invalid]="isFieldInvalid('perId')">
+<option [value]="null">Sélectionner l'employé...</option>
+<option *ngFor="let employe of employes" [value]="employe.id">{{employe.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('perId')">
+{{getErrorMessage('perId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Période de Référence (PRI_PERIODE) <small style="color: red;">*</small></label>
+<input type="month" class="form-control form-control-lg"
+formControlName="priPeriode" [class.is-invalid]="isFieldInvalid('priPeriode')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('priPeriode')">
+{{getErrorMessage('priPeriode')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Montant Total de la Prime (FCFA) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="50000"
+formControlName="priMontantTotal" [class.is-invalid]="isFieldInvalid('priMontantTotal')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('priMontantTotal')">
+{{getErrorMessage('priMontantTotal')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-12 col-sm-12 mb-3">
+<label class="form-label">Élément Déclencheur / Justification (PRI_ELEMENT_DECLENCHEUR) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Objectif de collecte d'épargne atteint à 110%"
+formControlName="priElementDeclencheur" [class.is-invalid]="isFieldInvalid('priElementDeclencheur')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('priElementDeclencheur')">
+{{getErrorMessage('priElementDeclencheur')}}
+</div>
+<small class="text-muted">Doit correspondre à un objectif validé dans le 7.06 OBJECTIFS_AGENT, ou une prime manuelle.</small>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Intégration et Comptabilité</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Paiement Prévue <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="priDatePaiement" [class.is-invalid]="isFieldInvalid('priDatePaiement')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('priDatePaiement')">
+{{getErrorMessage('priDatePaiement')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Compte GL de Charge (PRI_COMPTE_COMPTABLE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="priCompteComptable"
+[class.is-invalid]="isFieldInvalid('priCompteComptable')">
+<option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.nom}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('priCompteComptable')">
+{{getErrorMessage('priCompteComptable')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Réf. Fiche de Paie (FIP_ID) (Optionnel)</label>
+<select class="form-select form-select-lg" formControlName="fipId">
+<option [value]="null">Non encore intégré</option>
+<option *ngFor="let fp of fichesPaie" [value]="fp.id">{{fp.id}} ({{fp.periode}})</option>
+</select>
+<small class="text-muted">Référence au bulletin si le versement est fait avec le salaire.</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour le Calcul' : 'Enregistrer le Calcul' }}
+</button>
+</div>
+</form>
+</section>

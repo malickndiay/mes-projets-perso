@@ -1,0 +1,185 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nom/Prénom</label>
+<input type="text" class="form-control form-control-lg" placeholder="SARR Amadou" formControlName="nom" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Poste</label>
+<select class="form-select form-select-lg" formControlName="posId">
+<option [value]="null">Tous les Postes</option>
+<option *ngFor="let poste of postes" [value]="poste.id">{{poste.nom}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="statut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Informations Civiles et Contact</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nom de Famille (PER_NOM) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="SARR"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Prénom(s) (PER_PRENOM) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Amadou"
+formControlName="prenom" [class.is-invalid]="isFieldInvalid('prenom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('prenom')">
+{{getErrorMessage('prenom')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de Naissance <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="dateNaissance" [class.is-invalid]="isFieldInvalid('dateNaissance')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('dateNaissance')">
+{{getErrorMessage('dateNaissance')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Numéro CNI (PER_NUMERO_CNI) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="19010101500"
+formControlName="numeroCni" [class.is-invalid]="isFieldInvalid('numeroCni')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('numeroCni')">
+{{getErrorMessage('numeroCni')}}
+</div>
+<small class="text-muted">Utilisé pour les déclarations sociales/fiscales.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">E-mail Professionnel (PER_EMAIL_PRO) <small style="color: red;">*</small></label>
+<input type="email" class="form-control form-control-lg" placeholder="amadou.sarr@imf.sn"
+formControlName="emailPro" [class.is-invalid]="isFieldInvalid('emailPro')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('emailPro')">
+{{getErrorMessage('emailPro')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Rôle Système (RBAC Fin) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="roleSysteme"
+[class.is-invalid]="isFieldInvalid('roleSysteme')">
+<option *ngFor="let role of rolesSysteme" [value]="role">{{role}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('roleSysteme')">
+{{getErrorMessage('roleSysteme')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Contrat et Rémunération</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Date d'Embauche <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="dateEmbauche" [class.is-invalid]="isFieldInvalid('dateEmbauche')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('dateEmbauche')">
+{{getErrorMessage('dateEmbauche')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Type de Contrat (P.26) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="typCtrId"
+[class.is-invalid]="isFieldInvalid('typCtrId')">
+<option *ngFor="let contrat of typesContrat" [value]="contrat.id">{{contrat.nom}}</option>
+</select>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Date Fin Contrat (si CDD)</label>
+<input type="date" class="form-control form-control-lg" formControlName="dateFinContrat" />
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Salaire de Base Brut (FCFA) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="150000"
+formControlName="salaireBase" [class.is-invalid]="isFieldInvalid('salaireBase')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('salaireBase')">
+{{getErrorMessage('salaireBase')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Poste Actuel (POS_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="posId"
+[class.is-invalid]="isFieldInvalid('posId')">
+<option [value]="null">Sélectionner un poste...</option>
+<option *ngFor="let poste of postes" [value]="poste.id">{{poste.nom}} ({{poste.code}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('posId')">
+{{getErrorMessage('posId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Agence de Rattachement <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="agenceRattachementId"
+[class.is-invalid]="isFieldInvalid('agenceRattachementId')">
+<option [value]="null">Sélectionner une agence...</option>
+<option *ngFor="let agence of agences" [value]="agence.id">{{agence.nom}} (ID: {{agence.id}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('agenceRattachementId')">
+{{getErrorMessage('agenceRattachementId')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut Actuel (PER_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="statut"
+[class.is-invalid]="isFieldInvalid('statut')">
+<option *ngFor="let statut of statuts" [value]="statut">{{statut}}</option>
+</select>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-warning border-bottom pb-2">Conformité et LBC/FT</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut PEP (PER_PEP_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="pepStatut">
+<option [value]="false">NON (Faible Risque)</option>
+<option [value]="true">OUI (Vigilance Renforcée)</option>
+</select>
+<small class="text-muted">Personne Politiquement Exposée ou lien familial [2].</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date Dernière Formation LBC/FT</label>
+<input type="date" class="form-control form-control-lg" formControlName="lbcftFormationDate" />
+<small class="text-muted">PER_LBCFT_FORMATION_DATE [7].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour la Fiche' : 'Enregistrer le Personnel' }}
+</button>
+</div>
+</form>
+</section>

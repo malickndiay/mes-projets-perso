@@ -1,0 +1,109 @@
+<div class="container" id="container">
+  <!-- PARTIE GAUCHE (Cachée au début) -->
+  <div class="form-container sign-up-container">
+    <form action="#" class="form-description">
+      <p class="mb-3">
+        <img
+          id="logo-light"
+          class="logo-light"
+          src="assets/images/logos/logo-smart-mifin.png"
+          alt="Logo Smart Mifin"
+          width="200"
+          height="80"
+        />
+      </p>
+      <p class="mt-3">
+        Plateforme intégrée conçue pour centraliser et simplifier la gestion
+        des institutions de microfinance. Du suivi des opérations à la gestion
+        des membres, pilotez toutes vos activités avec précision, fiabilité
+        et conformité réglementaire.
+      </p>
+    </form>
+  </div>
+
+  <!-- PARTIE DROITE (Formulaire Connexion) -->
+  <div class="form-container sign-in-container">
+    <form [formGroup]="signInForm" (ngSubmit)="onLogin()">
+      <h3 class="mb-4 fw-bold" style="color: #f7f7f7;">Connexion</h3>
+
+      <label class="w-100 text-start pe-0 start-left">Identifiant</label>
+      <input type="text" placeholder="Votre identifiant" formControlName="login"
+             [ngClass]="{ 'is-invalid': submitted && formValues['login'].errors }"/>
+      <div *ngIf="submitted && formValues['login'].errors" class="invalid-feedback d-block text-start">
+        <span *ngIf="formValues['login'].errors['required']">L'identifiant est requis</span>
+      </div>
+
+      <label for="password" class="w-100 text-start start-left mt-3">Mot de passe</label>
+      <div class="password-container position-relative w-100">
+        <input #passwordInput type="password" id="password" placeholder="Votre mot de passe" formControlName="password"
+               [ngClass]="{ 'is-invalid': submitted && formValues['password'].errors }" style="padding-right: 40px;">
+        <i class="position-absolute top-50 end-0 translate-middle-y me-3 cursor-pointer fas"
+           (click)="togglePassword(passwordInput)"
+           [ngClass]="{'fa-eye': getIcon(passwordInput).on, 'fa-eye-slash': getIcon(passwordInput).off}"
+           style="cursor: pointer; z-index: 10;"></i>
+      </div>
+      <div *ngIf="submitted && formValues['password'].errors" class="invalid-feedback d-block text-start">
+        <span *ngIf="formValues['password'].errors['required']">Le mot de passe est requis</span>
+      </div>
+
+      <div *ngIf="(error$ | async) as error" class="error-box mt-3">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span>{{ error }}</span>
+      </div>
+
+      <!-- Lien mot de passe oublié -->
+      <div class="w-100 d-flex justify-content-end mt-1">
+        <a [routerLink]="'/auth/reset-pass'" class="text-decoration-none font-size-12">
+          Mot de passe oublié ?
+        </a>
+      </div>
+
+      <button class="mt-4 btn-custom" *ngIf="!(loading$ | async)" type="submit">
+        Se connecter
+      </button>
+
+      <button class="btn mt-4 text-white btn-custom" type="button" disabled *ngIf="loading$ | async">
+        <span class="spinner-border text-white spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        Connexion...
+      </button>
+    </form>
+  </div>
+
+  <!-- OVERLAY (Panneaux coulissants) -->
+  <div class="overlay-container" id="overlay">
+    <div class="overlay">
+
+      <!-- Panneau Gauche -->
+      <div class="overlay-panel-1 overlay-left">
+        <h1 class="text-white fw-bold">Bienvenue !</h1>
+        <p class="text-white">Connectez-vous pour accéder à votre espace</p>
+        <button style="color:#fcfcfc" class="more-learn" id="signIn">Se connecter</button>
+      </div>
+
+      <!-- Panneau Droit -->
+      <div class="overlay-panel overlay-right">
+        <img
+          id="logo-light"
+          class="logo-light mb-3"
+          src="assets/images/logos/logo-smart-mifin.png"
+          alt="Logo Smart Mifin"
+          width="150"
+          height="50"
+        />
+
+        <h5 class="fw-bold mb-4">
+          Smart Mifin - Solution de Gestion de Microfinance
+        </h5>
+
+        <button class="ghost more-learn bg-primary" id="signUp">En savoir plus</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>
+    Design by <span class="fw-bold">WEBGRAM</span> - Copyright &copy; 2026.
+  </p>
+</footer>

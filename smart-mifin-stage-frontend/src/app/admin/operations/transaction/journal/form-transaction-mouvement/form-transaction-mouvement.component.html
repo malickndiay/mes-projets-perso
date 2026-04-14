@@ -1,0 +1,251 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Réf. Transaction (TRX_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="T001"
+          formControlName="id"
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Client (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="CLI001"
+          formControlName="cliId"
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Type Opération</label>
+        <select class="form-select form-select-lg" formControlName="trxTypeId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let type of typesTrx" [value]="type.id">
+            {{ type.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="trxStatut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Détails d'Identification (4.01)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Réf. Transaction (TRX_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="id"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Client (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          [value]="modelData?.nomClient || modelData?.cliId"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Compte Impacté (CPT_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="cptId"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date et Heure (Horodatage)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="trxDateHeure"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Montants et Canaux</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Brut (FCFA)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="trxMontantBrut"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Frais Appliqués (FCFA)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="trxMontantFrais"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Net (FCFA)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg bg-success-light fw-bold"
+          formControlName="trxMontantNet"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Canal (P.14)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          [value]="modelData?.nomCanal"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Référence Externe (Mobile Money ID, Chèque, etc.)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="trxRefExterne"
+          readonly
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Référence Écriture Comptable (ECR_COMPTA_ID)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="ecrComptaId"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Statut et Conformité</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut Opérationnel <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="trxStatut"
+          [class.is-invalid]="isFieldInvalid('trxStatut')"
+        >
+          <option *ngFor="let statut of statuts" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('trxStatut')">
+          {{ getErrorMessage('trxStatut') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Contrôle LBC/FT (TRX_CONFORME_LBCFT)</label>
+        <select
+          class="form-select form-select-lg bg-light"
+          formControlName="trxConformeLbCft"
+          readonly
+        >
+          <option [value]="true">CONFORME</option>
+          <option [value]="false">ALERTE / NON CONFORME</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Utilisateur/Agent Enregistreur (TRX_UTILISATEUR_ID)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="trxUtilisateurId"
+          readonly
+        />
+      </div>
+    </div>
+    <div
+      class="row"
+      *ngIf="
+        form.get('trxStatut')?.value === 'Rejetée' ||
+        form.get('trxStatut')?.value === 'Annulée'
+      "
+    >
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label"
+          >Motif de Rejet / Annulation
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control form-control-lg"
+          rows="2"
+          placeholder="Justification de l'action prise sur cette transaction"
+          formControlName="trxMotifRejet"
+          [class.is-invalid]="isFieldInvalid('trxMotifRejet')"
+        ></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('trxMotifRejet')">
+          {{ getErrorMessage('trxMotifRejet') }}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        Mettre à jour le Statut
+      </button>
+    </div>
+  </form>
+</section>

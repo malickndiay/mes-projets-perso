@@ -1,0 +1,129 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Schéma</label>
+        <input type="number" class="form-control form-control-lg" placeholder="ID Schéma" formControlName="seaId" />
+      </div>
+      <div class="col-md-5 col-sm-12 mb-3">
+        <label class="form-label">Type de Transaction Déclencheur</label>
+        <select class="form-select form-select-lg" formControlName="trxTypeId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let type of typesTransactions" [value]="type.id">{{type.id}} - {{type.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Libellé du Schéma</label>
+        <input type="text" class="form-control form-control-lg" placeholder="Libellé" formControlName="seaLibelle" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL Débité</label>
+        <select class="form-select form-select-lg" formControlName="seaPccDebit">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL Crédité</label>
+        <select class="form-select form-select-lg" formControlName="seaPccCredit">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Configuration du Schéma</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Schéma</label>
+        <input type="text" class="form-control form-control-lg" formControlName="seaId" readonly />
+      </div>
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label">Libellé du Schéma <small style="color: red;">*</small></label>
+        <input type="text" class="form-control form-control-lg" placeholder="Ex: Décaissement Prêt en Caisse"
+               formControlName="seaLibelle" [class.is-invalid]="isFieldInvalid('seaLibelle')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('seaLibelle')">
+          {{getErrorMessage('seaLibelle')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Type de Transaction Déclencheur <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="trxTypeId"
+                [class.is-invalid]="isFieldInvalid('trxTypeId')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let type of typesTransactions" [value]="type.id">{{type.id}} - {{type.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('trxTypeId')">
+          {{getErrorMessage('trxTypeId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Formule de Calcul du Montant <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="seaFormuleCalcul"
+                [class.is-invalid]="isFieldInvalid('seaFormuleCalcul')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let formule of formules" [value]="formule.code">{{formule.libelle}} ({{formule.code}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('seaFormuleCalcul')">
+          {{getErrorMessage('seaFormuleCalcul')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Imputation Comptable -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Imputation par Défaut</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL à Débiter <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="seaPccDebit"
+                [class.is-invalid]="isFieldInvalid('seaPccDebit')">
+          <option [value]="null">Sélectionner le compte débité...</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}} (Nature: {{compte.nature}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('seaPccDebit')">
+          {{getErrorMessage('seaPccDebit')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL à Créditer <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="seaPccCredit"
+                [class.is-invalid]="isFieldInvalid('seaPccCredit')">
+          <option [value]="null">Sélectionner le compte crédité...</option>
+          <option *ngFor="let compte of comptesGL" [value]="compte.id">{{compte.id}} - {{compte.libelle}} (Nature: {{compte.nature}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('seaPccCredit')">
+          {{getErrorMessage('seaPccCredit')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

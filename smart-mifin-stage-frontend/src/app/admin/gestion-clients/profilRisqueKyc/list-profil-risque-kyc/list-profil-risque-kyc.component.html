@@ -1,0 +1,132 @@
+<!-- list-profil-risque-kyc.component.html -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Gestion des Profils de Risque KYC</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">Conformité</a></li>
+                        <li class="breadcrumb-item active">Profils de Risque KYC</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Tous les profils de risque KYC</h4>
+                        <p class="text-muted mb-0">Gérez les profils de risque KYC des clients</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    (click)="exportToExcel()"
+                                    title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="openAddProfilModal()">
+                                <i class="las la-plus me-1"></i> Nouveau Profil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <app-table-header />
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col" sortable="PrfRisqueId" (sort)="onSort($event)">ID Profil</th>
+                            <th scope="col" sortable="CliId" (sort)="onSort($event)">Client</th>
+                            <th scope="col" sortable="SttKycId" (sort)="onSort($event)">Statut KYC</th>
+                            <th scope="col" sortable="PrfScoreRisque" (sort)="onSort($event)">Score</th>
+                            <th scope="col" sortable="PrfCategorieRisque" (sort)="onSort($event)">Catégorie</th>
+                            <th scope="col" sortable="PrfDateEvaluation" (sort)="onSort($event)">Date Évaluation</th>
+                            <th scope="col" sortable="PrfProchaineRevue" (sort)="onSort($event)">Prochaine Revue</th>
+                            <th scope="col" sortable="PrfFiltrageSanctions" (sort)="onSort($event)">Filtrage Sanctions</th>
+                            <th scope="col" sortable="PrfMesuresRenforcees" (sort)="onSort($event)">Mesures Renforcées</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (profil of profils$ | async; track profil.PrfRisqueId) {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-primary">{{profil.PrfRisqueId}}</span>
+                                </td>
+                                <td>{{profil.CliId}}</td>
+                                <td>{{profil.SttKycId}}</td>
+                                <td>
+                                    <span class="fw-semibold">{{profil.PrfScoreRisque}}</span>
+                                </td>
+                                <td>
+                                    <span class="badge" [ngClass]="getCategorieBadgeClass(profil.PrfCategorieRisque)">
+                        {{profil.PrfCategorieRisque}}
+                        </span>
+                    </td>
+                    <td>{{profil.PrfDateEvaluation | date:'dd/MM/yyyy'}}</td>
+                                <td>{{profil.PrfProchaineRevue | date:'dd/MM/yyyy'}}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="getBooleanBadgeClass(profil.PrfFiltrageSanctions)">
+                        {{getBooleanText(profil.PrfFiltrageSanctions)}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge" [ngClass]="getBooleanBadgeClass(profil.PrfMesuresRenforcees)">
+                        {{getBooleanText(profil.PrfMesuresRenforcees)}}
+                        </span>
+                    </td>
+                    <td class="text-end" style="min-width: 120px;">
+                        <div class="dropdown d-inline-block" ngbDropdown>
+                            <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                                <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                                <a class="dropdown-item text-info" (click)="viewProfilDetails(profil)" href="javascript:void(0);">
+                                    <i class="las la-eye me-2"></i>Voir détails
+                                </a>
+                                <a class="dropdown-item text-primary" (click)="openEditProfilModal(profil)" href="javascript:void(0);">
+                                    <i class="las la-edit me-2"></i>Modifier
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" (click)="deleteProfil(profil)" href="javascript:void(0);">
+                                    <i class="las la-trash-alt me-2"></i>Supprimer
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="10">
+                                <div class="text-center py-5">
+                                    <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Aucun profil de risque KYC trouvé</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <app-table-footer [total]="total$" />
+            </div>
+        </div>
+    </div>
+</div>

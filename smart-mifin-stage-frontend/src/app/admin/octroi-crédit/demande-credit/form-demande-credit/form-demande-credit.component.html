@@ -1,0 +1,198 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Demande</label>
+        <input type="text" class="form-control form-control-lg" placeholder="DR001" formControlName="id" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Client</label>
+        <select class="form-select form-select-lg" formControlName="clientId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let client of clients" [value]="client.id">{{client.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Produit</label>
+        <select class="form-select form-select-lg" formControlName="produitId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let produit of produits" [value]="produit.id">{{produit.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Statut Final</label>
+        <select class="form-select form-select-lg" formControlName="statutFinalId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsDemande" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Min (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="50000" formControlName="montantDemandeMin" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Max (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="10000000" formControlName="montantDemandeMax" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date Soumission Min</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateSoumissionMin" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Agent Instructeur</label>
+        <select class="form-select form-select-lg" formControlName="agentInstructeurId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let agent of agents" [value]="agent.id">{{agent.nom}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification (basé sur agent.pdf [13]) -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de la Demande -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations Générales de la Demande</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Demande (DCR_ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Client Demandeur <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="clientId"
+                [class.is-invalid]="isFieldInvalid('clientId')">
+          <option [value]="null">Sélectionner Client (CLI_ID)...</option>
+          <option *ngFor="let client of clients" [value]="client.id">{{client.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('clientId')">
+          {{getErrorMessage('clientId')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Produit de Crédit <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="produitId"
+                [class.is-invalid]="isFieldInvalid('produitId')">
+          <option [value]="null">Sélectionner Produit (PRD_ID)...</option>
+          <option *ngFor="let produit of produits" [value]="produit.id">{{produit.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('produitId')">
+          {{getErrorMessage('produitId')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Montant Demandé (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="1000000"
+               formControlName="montantDemande" [class.is-invalid]="isFieldInvalid('montantDemande')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantDemande')">
+          {{getErrorMessage('montantDemande')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Durée (Mois) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="12" formControlName="dureeMois"
+               [class.is-invalid]="isFieldInvalid('dureeMois')" min="1" max="60" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dureeMois')">
+          {{getErrorMessage('dureeMois')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Périodicité (PER_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="periodiciteId"
+                [class.is-invalid]="isFieldInvalid('periodiciteId')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let periodicite of periodicites" [value]="periodicite.id">{{periodicite.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('periodiciteId')">
+          {{getErrorMessage('periodiciteId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Objet du Crédit (DCR_OBJET_CREDIT) <small style="color: red;">*</small></label>
+        <input type="text" class="form-control form-control-lg" placeholder="Achat de matériel agricole..."
+               formControlName="objetCredit" [class.is-invalid]="isFieldInvalid('objetCredit')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('objetCredit')">
+          {{getErrorMessage('objetCredit')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Suivi et Statut (similaire à Profil Client dans agent.pdf [14]) -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Suivi et Instruction</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date de Soumission <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateSoumission"
+               [class.is-invalid]="isFieldInvalid('dateSoumission')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateSoumission')">
+          {{getErrorMessage('dateSoumission')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Agent Instructeur <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="agentInstructeurId"
+                [class.is-invalid]="isFieldInvalid('agentInstructeurId')">
+          <option [value]="null">Sélectionner Agent...</option>
+          <option *ngFor="let agent of agents" [value]="agent.id">{{agent.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('agentInstructeurId')">
+          {{getErrorMessage('agentInstructeurId')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Statut Final (P.10) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="statutFinalId"
+                [class.is-invalid]="isFieldInvalid('statutFinalId')">
+          <option *ngFor="let statut of statutsDemande" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statutFinalId')">
+          {{getErrorMessage('statutFinalId')}}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date Fin Instruction</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateFinInstruction" />
+      </div>
+    </div>
+
+    <!-- Motif de Refus conditionnel -->
+    <div class="row" *ngIf="form.get('statutFinalId')?.value == 4">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label">Motif de Refus (DCR_MOTIF_REFUS) <small style="color: red;">*</small></label>
+        <textarea class="form-control form-control-lg" formControlName="motifRefus" rows="3"
+                  [class.is-invalid]="isFieldInvalid('motifRefus')" placeholder="Décrire la raison du refus..."></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('motifRefus')">
+          {{getErrorMessage('motifRefus')}}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

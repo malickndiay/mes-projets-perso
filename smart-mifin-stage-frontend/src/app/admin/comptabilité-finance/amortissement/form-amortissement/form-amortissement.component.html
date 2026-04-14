@@ -1,0 +1,89 @@
+<!-- Formulaire d'ajout/modification (Recherche non affichée pour simplifier l'historique) -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Informations de la dotation -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Enregistrement Dotation Manuelle</h5>
+        <small class="text-danger">Avertissement : Les dotations sont généralement générées
+          automatiquement. L'enregistrement manuel est réservé aux ajustements comptables.</small>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Immobilisation concernée <small style="color: red;">*</small></label>
+        <!-- IMM_ID [1] -->
+        <select class="form-select form-select-lg" formControlName="immobilisationId"
+                [class.is-invalid]="isFieldInvalid('immobilisationId')">
+          <option [value]="null">Sélectionner l'actif...</option>
+          <option *ngFor="let immo of immobilisations" [value]="immo.id">{{immo.nom}} ({{immo.id}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('immobilisationId')">
+          {{getErrorMessage('immobilisationId')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Type d'Amortissement <small style="color: red;">*</small></label>
+        <!-- AMH_TYPE [2] -->
+        <select class="form-select form-select-lg" formControlName="type"
+                [class.is-invalid]="isFieldInvalid('type')">
+          <option *ngFor="let type of typesAmortissement" [value]="type.code">{{type.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+          {{getErrorMessage('type')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Comptable <small style="color: red;">*</small></label>
+        <!-- AMH_DATE_COMPTABLE [1] -->
+        <input type="date" class="form-control form-control-lg" formControlName="dateComptable"
+               [class.is-invalid]="isFieldInvalid('dateComptable')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateComptable')">
+          {{getErrorMessage('dateComptable')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Montant de la Dotation (FCFA) <small style="color: red;">*</small></label>
+        <!-- AMH_MONTANT_DOTATION [1] -->
+        <input type="number" class="form-control form-control-lg" placeholder="100000.00"
+               formControlName="montantDotation" [class.is-invalid]="isFieldInvalid('montantDotation')" min="0.01" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantDotation')">
+          {{getErrorMessage('montantDotation')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">Référence Écriture (ECR_COMPTA_ID)</label>
+        <!-- ECR_COMPTA_ID [2] -->
+        <input type="text" class="form-control form-control-lg" formControlName="ecritureComptaId" readonly />
+      </div>
+    </div>
+    <!-- Comptes comptables (GL) -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Comptes Comptables Impactés</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte de Charge (Dotation) <small style="color: red;">*</small></label>
+        <!-- AMH_PCC_DOTATION [2] (Classe 6) -->
+        <input type="number" class="form-control form-control-lg" placeholder="681XXX"
+               formControlName="pccDotation" [class.is-invalid]="isFieldInvalid('pccDotation')" />
+        <small class="form-text text-muted">Ex: 681000 - Dotations aux amortissements.</small>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte d'Amortissement (Passif) <small style="color: red;">*</small></label>
+        <!-- AMH_PCC_AMORT [2] (Classe 29) -->
+        <input type="number" class="form-control form-control-lg" placeholder="291XXX"
+               formControlName="pccAmort" [class.is-invalid]="isFieldInvalid('pccAmort')" />
+        <small class="form-text text-muted">Compte GL d'amortissement de l'actif concerné.</small>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour l\'ajustement' : 'Enregistrer la Dotation' }}
+      </button>
+    </div>
+  </form>
+</section>

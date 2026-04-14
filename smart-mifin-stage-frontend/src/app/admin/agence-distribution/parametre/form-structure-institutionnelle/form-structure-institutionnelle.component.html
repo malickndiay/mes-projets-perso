@@ -1,0 +1,81 @@
+<section style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Informations Légales de l'Institution (P.34)</h5>
+<small class="text-muted">Ces données définissent le profil réglementaire global de l'Établissement de Microfinance (EMF) [1].</small>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Dénomination Légale (INST_NOM) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="MicroFinance Sahel"
+formControlName="instNom" [class.is-invalid]="isFieldInvalid('instNom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('instNom')">
+{{getErrorMessage('instNom')}}
+</div>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Code Prudentiel (INST_CODE_PRUDENTIEL) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="SFL001"
+formControlName="instCodePrudentiel" [class.is-invalid]="isFieldInvalid('instCodePrudentiel')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('instCodePrudentiel')">
+{{getErrorMessage('instCodePrudentiel')}}
+</div>
+<small class="text-muted">Code d'identification attribué par l'autorité réglementaire [2].</small>
+</div>
+<div class="col-md-3 col-sm-12 mb-3">
+<label class="form-label">Catégorie EMF (INST_CATÉGORIE_EMF) <small style="color: red;">*</small></label>
+<select type="number" class="form-select form-select-lg"
+formControlName="instCatégorieEmf" [class.is-invalid]="isFieldInvalid('instCatégorieEmf')">
+<option *ngFor="let cat of categories" [value]="cat">Catégorie {{cat}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('instCatégorieEmf')">
+{{getErrorMessage('instCatégorieEmf')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Références Réglementaires et Financières</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Autorité Monétaire (INST_AUTORITÉ_MONÉTAIRE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="instAutoritéMonétaire"
+[class.is-invalid]="isFieldInvalid('instAutoritéMonétaire')">
+<option *ngFor="let autorite of autorites" [value]="autorite">{{autorite}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'Agrément (INST_DATE_AGRÉMENT) <small style="color: red;">*</small></label>
+<input type="date" class="form-control form-control-lg"
+formControlName="instDateAgrément" [class.is-invalid]="isFieldInvalid('instDateAgrément')" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Devise Principale (INST_DEVISE_PRINCIPALE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="instDevisePrincipale">
+<option *ngFor="let devise of devises" [value]="devise">{{devise}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Capital Social Libéré (INST_CAPITAL_SOCIAL) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="500000000"
+formControlName="instCapitalSocial" [class.is-invalid]="isFieldInvalid('instCapitalSocial')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('instCapitalSocial')">
+{{getErrorMessage('instCapitalSocial')}}
+</div>
+<small class="text-muted">Montant du capital social libéré [3].</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+Mettre à jour le Profil Institutionnel
+</button>
+</div>
+</form>
+</section>

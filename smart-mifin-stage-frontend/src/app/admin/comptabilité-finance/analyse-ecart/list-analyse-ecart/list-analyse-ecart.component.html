@@ -1,0 +1,131 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Analyse des Écarts Budgétaires</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Analyse Écarts</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Justifications des Écarts Signalés</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher / Filtrer">
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddAecModal('xl')">
+                <i class="las la-plus me-1"></i> Nouvelle Analyse Manuelle
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des Analyses d'Écarts -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="id" (sort)="onSort($event)">ID Analyse</th>
+              <th scope="col" sortable="budId" (sort)="onSort($event)">Référence Budget (BUD_ID)</th>
+              <th scope="col" sortable="dateAnalyse" (sort)="onSort($event)">Date Analyse</th>
+              <th scope="col" class="text-end" sortable="ecartCalcule" (sort)="onSort($event)">Écart Calculé (R-P)</th>
+              <th scope="col" sortable="pccId" (sort)="onSort($event)">Compte GL</th>
+              <th scope="col" sortable="seuilDepasse" (sort)="onSort($event)">Seuil Dépassé</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (aec of analyses$ | async; track aec.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{aec?.id}}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{aec?.budgetNom}}</span>
+                      <small class="text-muted">BUD: {{aec?.budId}}</small>
+                    </div>
+                  </td>
+                  <td>{{aec?.dateAnalyse | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end">
+<span class="fw-semibold" [ngClass]="getEcartClass(aec.ecartCalcule)">
+{{aec?.ecartCalcule | number}} FCFA
+</span>
+                  </td>
+                  <td>{{aec?.pccId}}</td>
+                  <td>
+<span class="badge" [ngClass]="getSeuilBadgeClass(aec.seuilDepasse)">
+{{aec.seuilDepasse ? 'OUI' : 'NON'}}
+</span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Lire Justification">
+                        <i class="las la-comment-alt text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);"
+                         role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewAnalyse(aec)"
+                           href="javascript:void(0);"><i class="las la-eye me-2"></i>Voir Justification</a>
+                        <a class="dropdown-item text-primary" (click)="openEditAecModal(aec)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier Justification</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i class="las la-
+trash-alt me-2"></i>Supprimer l'Analyse</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucune analyse d'écart trouvée</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- Pied de page du tableau (pagination) -->
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

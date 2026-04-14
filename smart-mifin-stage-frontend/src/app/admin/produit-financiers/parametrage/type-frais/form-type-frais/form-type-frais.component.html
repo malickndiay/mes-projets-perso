@@ -1,0 +1,108 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">ID Frais</label>
+<input type="number" class="form-control form-control-lg" placeholder="ID (ex: 10)" formControlName="id" />
+</div>
+<div class="col-md-8 col-sm-12 mb-3">
+<label class="form-label">Libellé du Frais</label>
+<input type="text" class="form-control form-control-lg" placeholder="Frais de Dossier" formControlName="nom" />
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Applicable à</label>
+<select class="form-select form-select-lg" formControlName="applicableA">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of applicableAOptions" [value]="type">{{type}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="statut">
+<option [value]="null">Tous</option>
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Configuration du Frais</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-12 col-sm-12 mb-3">
+<label class="form-label">Libellé du Frais <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Frais de Dossier (Origination)"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Applicable à <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="applicableA"
+[class.is-invalid]="isFieldInvalid('applicableA')">
+<option *ngFor="let type of applicableAOptions" [value]="type">{{type}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('applicableA')">
+{{getErrorMessage('applicableA')}}
+</div>
+</div>
+<div class="col-md-8 col-sm-12 mb-3">
+<label class="form-label">Base de Calcul <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="baseCalcul"
+[class.is-invalid]="isFieldInvalid('baseCalcul')">
+<option *ngFor="let base of baseCalculOptions" [value]="base">{{base}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('baseCalcul')">
+{{getErrorMessage('baseCalcul')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Comptabilité et Statut</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Compte GL Produit (7XXXXX) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="701000"
+formControlName="compteComptable" [class.is-invalid]="isFieldInvalid('compteComptable')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('compteComptable')">
+{{getErrorMessage('compteComptable')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Statut <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="statut"
+[class.is-invalid]="isFieldInvalid('statut')">
+<option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+{{getErrorMessage('statut')}}
+</div>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+</button>
+</div>
+</form>
+</section>

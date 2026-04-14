@@ -1,0 +1,124 @@
+<!-- form-sanctions-filtrage.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Filtrage Sanctions' : 'Nouveau Filtrage Sanctions' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant du filtrage (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant du filtrage</label>
+                <input type="text" class="form-control" formControlName="SncId" readonly />
+            </div>
+        </div>
+
+        <!-- Client vérifié -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Client vérifié <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CliId"
+                        [class.is-invalid]="isFieldInvalid('CliId')">
+                    <option value="">Sélectionner un client</option>
+                    <!-- Les options seront dynamiquement chargées -->
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CliId')">
+                    {{getErrorMessage('CliId')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Date et heure du filtrage -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Date et heure du filtrage <span class="text-danger">*</span></label>
+                <input type="datetime-local" class="form-control" formControlName="SncDateFiltrage"
+                       [class.is-invalid]="isFieldInvalid('SncDateFiltrage')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncDateFiltrage')">
+                    {{getErrorMessage('SncDateFiltrage')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Nom de la liste de sanctions -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Nom de la liste de sanctions <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="SncListeUtilisee"
+                       [class.is-invalid]="isFieldInvalid('SncListeUtilisee')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncListeUtilisee')">
+                    {{getErrorMessage('SncListeUtilisee')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Résultat du filtrage -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Résultat du filtrage <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="SncResultat"
+                        [class.is-invalid]="isFieldInvalid('SncResultat')">
+                    <option value="">Sélectionner un résultat</option>
+                    <option value="OK">OK</option>
+                    <option value="HIT">HIT</option>
+                    <option value="FALSE_POSITIVE">FALSE_POSITIVE</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncResultat')">
+                    {{getErrorMessage('SncResultat')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Détails de la correspondance -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Détails de la correspondance</label>
+                <textarea class="form-control" formControlName="SncMatchDetail"
+                          rows="3" [class.is-invalid]="isFieldInvalid('SncMatchDetail')"></textarea>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncMatchDetail')">
+                    {{getErrorMessage('SncMatchDetail')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Action prise suite au hit -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Action prise suite au hit</label>
+                <select class="form-select" formControlName="SncActionPrise"
+                        [class.is-invalid]="isFieldInvalid('SncActionPrise')">
+                    <option value="">Sélectionner une action</option>
+                    <option value="AUCUNE">AUCUNE</option>
+                    <option value="CLOTURE">CLOTURE</option>
+                    <option value="BLOCAGE">BLOCAGE</option>
+                    <option value="ALERTE">ALERTE</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncActionPrise')">
+                    {{getErrorMessage('SncActionPrise')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Référence de la piste d'audit -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Référence de la piste d'audit <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="SncPisteAudit"
+                       [class.is-invalid]="isFieldInvalid('SncPisteAudit')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('SncPisteAudit')">
+                    {{getErrorMessage('SncPisteAudit')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

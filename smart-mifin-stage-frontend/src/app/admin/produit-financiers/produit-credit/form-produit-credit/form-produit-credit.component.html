@@ -1,0 +1,353 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">ID Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="ID Produit"
+          formControlName="id"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Code Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Code Produit"
+          formControlName="codeProduit"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Nom Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Nom commercial"
+          formControlName="nomProduit"
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsProduit" [value]="statut.code">
+            {{ statut.libelle }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Périodicité</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="periodiciteRemboursement"
+        >
+          <option [value]="null">Toutes</option>
+          <option
+            *ngFor="let periode of periodesRemboursement"
+            [value]="periode"
+          >
+            {{ periode }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Identification et Généralités
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="id"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Code Produit <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="CRD-PME"
+          formControlName="codeProduit"
+          [class.is-invalid]="isFieldInvalid('codeProduit')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('codeProduit')">
+          {{ getErrorMessage('codeProduit') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom Commercial <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Crédit Investissement PME"
+          formControlName="nomProduit"
+          [class.is-invalid]="isFieldInvalid('nomProduit')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nomProduit')">
+          {{ getErrorMessage('nomProduit') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="statut"
+          [class.is-invalid]="isFieldInvalid('statut')"
+        >
+          <option *ngFor="let statut of statutsProduit" [value]="statut.code">
+            {{ statut.libelle }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+          {{ getErrorMessage('statut') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Montants et Taux</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Montant Min (FCFA) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="50000"
+          formControlName="montantMin"
+          [class.is-invalid]="isFieldInvalid('montantMin')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantMin')">
+          {{ getErrorMessage('montantMin') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Montant Max (FCFA) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="5000000"
+          formControlName="montantMax"
+          [class.is-invalid]="isFieldInvalid('montantMax')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantMax')">
+          {{ getErrorMessage('montantMax') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Plafond Réglementaire (FCFA)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="Laisser vide si PRD Max"
+          formControlName="plafondReglementaireMax"
+          min="0"
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Taux Annuel Nominal (%) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="12.0"
+          formControlName="tauxAnnuel"
+          [class.is-invalid]="isFieldInvalid('tauxAnnuel')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('tauxAnnuel')">
+          {{ getErrorMessage('tauxAnnuel') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Conditions de Durée et Remboursement
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Durée Min (Mois) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="6"
+          formControlName="dureeMinMois"
+          [class.is-invalid]="isFieldInvalid('dureeMinMois')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dureeMinMois')">
+          {{ getErrorMessage('dureeMinMois') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Durée Max (Mois) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="36"
+          formControlName="dureeMaxMois"
+          [class.is-invalid]="isFieldInvalid('dureeMaxMois')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dureeMaxMois')">
+          {{ getErrorMessage('dureeMaxMois') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Périodicité Remboursement <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="periodiciteRemboursement"
+          [class.is-invalid]="isFieldInvalid('periodiciteRemboursement')"
+        >
+          <option
+            *ngFor="let periode of periodesRemboursement"
+            [value]="periode"
+          >
+            {{ periode }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('periodiciteRemboursement')"
+        >
+          {{ getErrorMessage('periodiciteRemboursement') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type d'Amortissement <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="typeAmortissement"
+          [class.is-invalid]="isFieldInvalid('typeAmortissement')"
+        >
+          <option *ngFor="let type of typesAmortissement" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('typeAmortissement')"
+        >
+          {{ getErrorMessage('typeAmortissement') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Risque et Conformité</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Vérification Taux d'Usure (TEG)</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="verificationUsure"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Consultation BIC Requise</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="consultationBicReq"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Assurance DCI Obligatoire</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="assuranceObligatoire"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label"
+          >Exigence de Garantie Minimale
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Caution Solidaire ou Hypothèque"
+          formControlName="garantieMinimale"
+          [class.is-invalid]="isFieldInvalid('garantieMinimale')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('garantieMinimale')"
+        >
+          {{ getErrorMessage('garantieMinimale') }}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

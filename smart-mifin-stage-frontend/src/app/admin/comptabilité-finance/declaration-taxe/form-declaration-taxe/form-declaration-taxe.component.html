@@ -1,0 +1,145 @@
+<!-- Formulaire de recherche (Codé explicitement comme demandé) -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Type de Taxe (P.23)</label>
+        <select class="form-select form-select-lg" formControlName="taxTypeId">
+          <option [value]="null">Toutes les taxes</option>
+          <option *ngFor="let type of taxTypes" [value]="type.id">{{type.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Statut de Paiement</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous les statuts</option>
+          <option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Période (Début/Min)</label>
+        <input type="date" class="form-control form-control-lg" formControlName="periodeMin" />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Période (Fin/Max)</label>
+        <input type="date" class="form-control form-control-lg" formControlName="periodeMax" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Montant Dû (Min)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Minimum"
+               formControlName="montantDuMin" />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Montant Dû (Max)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="Montant Maximum"
+               formControlName="montantDuMax" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Identification -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Informations de la Déclaration</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Déclaration</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Taxe <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="taxTypeId"
+                [class.is-invalid]="isFieldInvalid('taxTypeId')" [disabled]="isEditMode">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let type of taxTypes" [value]="type.id">{{type.nom}} ({{type.periodicite}})</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('taxTypeId')">
+          {{getErrorMessage('taxTypeId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Période Concernée <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="periode"
+               [class.is-invalid]="isFieldInvalid('periode')" [disabled]="isEditMode"/>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('periode')">
+          {{getErrorMessage('periode')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Dépôt</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateDepot" />
+        <small class="form-text text-muted">Date de soumission aux autorités fiscales.</small>
+      </div>
+    </div>
+    <!-- Montants et Paiement -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Montants et Règlements</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Montant Total Dû (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="150000.00"
+               formControlName="montantDu" [class.is-invalid]="isFieldInvalid('montantDu')" min="0" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montantDu')">
+          {{getErrorMessage('montantDu')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Montant Effectivement Payé (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="0"
+               formControlName="montantPaye" min="0" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut (Automatique)</label>
+        <select class="form-select form-select-lg" formControlName="statut" >
+          <option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <!-- Comptabilisation -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Comptabilisation</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Compte GL de Règlement (DTX_PCC_COMPTABLE) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="445000"
+               formControlName="pccComptable" [class.is-invalid]="isFieldInvalid('pccComptable')" />
+        <small class="form-text text-muted">Ex: 445000 - État, Taxes à payer.</small>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pccComptable')">
+          {{getErrorMessage('pccComptable')}}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Fichier Export/Référence</label>
+        <input type="text" class="form-control form-control-lg" formControlName="fichierExport" />
+        <small class="form-text text-muted">Référence du fichier envoyé à l'administration fiscale.</small>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour la Déclaration' : 'Enregistrer la Déclaration' }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,167 @@
+<!-- form-dossier-contentieux.component.html -->
+<div class="modal-header">
+    <h4 class="modal-title">
+        {{ isEditMode ? 'Modifier le Dossier Contentieux' : 'Nouveau Dossier Contentieux' }}
+    </h4>
+    <button type="button" class="btn-close" (click)="close()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="form">
+        <!-- Identifiant unique (seulement en mode édition) -->
+        <div class="row mb-3" *ngIf="isEditMode">
+            <div class="col-12">
+                <label class="form-label">Identifiant du dossier contentieux</label>
+                <input type="text" class="form-control" formControlName="DcoId" readonly />
+            </div>
+        </div>
+
+        <!-- Groupe: Identification -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Compte de prêt en contentieux <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="CptId"
+                        [class.is-invalid]="isFieldInvalid('CptId')">
+                    <option value="">Sélectionner un compte</option>
+                    <option value="CPT001">Compte 001</option>
+                    <option value="CPT002">Compte 002</option>
+                    <option value="CPT003">Compte 003</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('CptId')">
+                    {{getErrorMessage('CptId')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Agent responsable <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="DcoAgentResponsable"
+                        [class.is-invalid]="isFieldInvalid('DcoAgentResponsable')">
+                    <option value="">Sélectionner un agent</option>
+                    <option value="1">Agent Contentieux 1</option>
+                    <option value="2">Agent Contentieux 2</option>
+                    <option value="3">Agent Contentieux 3</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoAgentResponsable')">
+                    {{getErrorMessage('DcoAgentResponsable')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Ouverture Contentieux -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date d'ouverture <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="DcoDateOuverture"
+                       [class.is-invalid]="isFieldInvalid('DcoDateOuverture')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoDateOuverture')">
+                    {{getErrorMessage('DcoDateOuverture')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Statut du contentieux <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="DcoStatut"
+                        [class.is-invalid]="isFieldInvalid('DcoStatut')">
+                    <option value="">Sélectionner un statut</option>
+                    <option value="PROCEDURE_JUDICIAIRE_EN_COURS">Procédure judiciaire en cours</option>
+                    <option value="JUGEMENT_OBTENU">Jugement obtenu</option>
+                    <option value="TENTATIVE_SAISIE">Tentative de saisie</option>
+                    <option value="CLOTURE">Clôturé</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoStatut')">
+                    {{getErrorMessage('DcoStatut')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Représentation Légale -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Cabinet d'avocats / Huissier</label>
+                <input type="text" class="form-control" formControlName="DcoAvocatHuissier"
+                       placeholder="Nom du cabinet d'avocats ou de l'huissier..."
+                       [class.is-invalid]="isFieldInvalid('DcoAvocatHuissier')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoAvocatHuissier')">
+                    {{getErrorMessage('DcoAvocatHuissier')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Références Judiciaires -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Référence du jugement / procédure</label>
+                <input type="text" class="form-control" formControlName="DcoReferenceJugement"
+                       placeholder="Numéro de référence du jugement ou de la procédure..."
+                       [class.is-invalid]="isFieldInvalid('DcoReferenceJugement')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoReferenceJugement')">
+                    {{getErrorMessage('DcoReferenceJugement')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Coûts et Dépenses -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Frais juridiques engagés</label>
+                <input type="number" class="form-control" formControlName="DcoCoutLegal"
+                       step="0.01" min="0" placeholder="0.00"
+                       [class.is-invalid]="isFieldInvalid('DcoCoutLegal')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoCoutLegal')">
+                    {{getErrorMessage('DcoCoutLegal')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Clôture (conditionnel) -->
+        <div class="row" *ngIf="form.get('DcoStatut')?.value === 'CLOTURE'">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date de clôture</label>
+                <input type="date" class="form-control" formControlName="DcoDateCloture"
+                       [class.is-invalid]="isFieldInvalid('DcoDateCloture')" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoDateCloture')">
+                    {{getErrorMessage('DcoDateCloture')}}
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Motif de clôture</label>
+                <select class="form-select" formControlName="DcoMotifCloture"
+                        [class.is-invalid]="isFieldInvalid('DcoMotifCloture')">
+                    <option value="">Sélectionner un motif</option>
+                    <option value="PAIEMENT_INTEGRAL">Paiement intégral</option>
+                    <option value="RADIATION_ABANDON_CREANCE">Radiation / Abandon de créance</option>
+                    <option value="REALISATION_GARANTIE">Réalisation de garantie</option>
+                    <option value="AUTRE">Autre</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoMotifCloture')">
+                    {{getErrorMessage('DcoMotifCloture')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe: Documents -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Référence aux documents</label>
+                <div class="input-group">
+                    <input type="file" class="form-control"
+                           (change)="onFileSelected($event)"
+                           accept=".pdf,.doc,.docx,.jpg,.png"
+                           [class.is-invalid]="isFieldInvalid('DcoDocumentReference')" />
+                </div>
+                <div class="form-text">Formats acceptés: PDF, Word, JPG, PNG</div>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('DcoDocumentReference')">
+                    {{getErrorMessage('DcoDocumentReference')}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+</div>

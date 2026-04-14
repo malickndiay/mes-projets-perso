@@ -1,0 +1,135 @@
+<!-- list-membre-groupe.component.html -->
+<div class="row">
+    <div class="col-sm-12">
+        <div class="page-title-box">
+            <div class="row">
+                <div class="col">
+                    <h4 class="page-title">Gestion des Membres de Groupe</h4>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="javascript:void(0);">CRM</a></li>
+                        <li class="breadcrumb-item active">Membres de Groupe</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="card-title">Tous les membres de groupe</h4>
+                        <p class="text-muted mb-0">Gérez les membres des groupes solidaires</p>
+                    </div>
+                    <div class="col-auto">
+                        <div class="d-flex gap-2">
+                            <button
+                                    type="button"
+                                    class="btn btn-warning btn-sm"
+                                    (click)="exportToExcel()"
+                                    title="Exporter">
+                                <i class="las la-file-download me-1"></i> Exporter
+                            </button>
+                            <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="openAddMembreModal()">
+                                <i class="las la-plus me-1"></i> Nouveau Membre
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body pt-0">
+                <app-table-header />
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 table-centered">
+                        <thead class="table-light">
+                        <tr>
+                            <th scope="col" sortable="MembreId" (sort)="onSort($event)">ID Membre</th>
+                            <th scope="col" sortable="GroupeId" (sort)="onSort($event)">Groupe</th>
+                            <th scope="col" sortable="CliId" (sort)="onSort($event)">Client</th>
+                            <th scope="col" sortable="RoleDansGroupe" (sort)="onSort($event)">Rôle</th>
+                            <th scope="col" sortable="DateAdhesion" (sort)="onSort($event)">Date Adhésion</th>
+                            <th scope="col" sortable="StatutMembre" (sort)="onSort($event)">Statut</th>
+                            <th scope="col" sortable="PartSociale" (sort)="onSort($event)">Part Sociale</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @for (membre of membres$ | async; track membre.MembreId) {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold text-primary">{{membre.MembreId}}</span>
+                                </td>
+                                <td>{{membre.GroupeId}}</td>
+                                <td>{{membre.CliId}}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="getRoleBadgeClass(membre.RoleDansGroupe)">
+                        {{membre.RoleDansGroupe}}
+                        </span>
+                    </td>
+                    <td>{{membre.DateAdhesion | date:'dd/MM/yyyy'}}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="getStatutBadgeClass(membre.StatutMembre)">
+                        {{membre.StatutMembre}}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold" *ngIf="membre.PartSociale">
+                        {{membre.PartSociale | currency:'XOF':'symbol':'1.2-2'}}
+                        </span>
+                        <span class="text-muted" *ngIf="!membre.PartSociale">-</span>
+                    </td>
+                    <td class="text-end" style="min-width: 120px;">
+                        <div class="dropdown d-inline-block" ngbDropdown>
+                            <button
+                                class="btn btn-sm me-1"
+                                [class]="membre.StatutMembre === 'ACTIF' ? 'btn-outline-warning' : 'btn-outline-success'"
+                                (click)="toggleMembreStatus(membre)"
+                                [title]="membre.StatutMembre === 'ACTIF' ? 'Suspendre' : 'Activer'">
+                                <i [class]="membre.StatutMembre === 'ACTIF' ? 'las la-pause' : 'las la-play'"></i>
+                            </button>
+
+                            <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                                <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                                <a class="dropdown-item text-info" (click)="viewMembreDetails(membre)" href="javascript:void(0);">
+                                    <i class="las la-eye me-2"></i>Voir détails
+                                </a>
+                                <a class="dropdown-item text-primary" (click)="openEditMembreModal(membre)" href="javascript:void(0);">
+                                    <i class="las la-edit me-2"></i>Modifier
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" (click)="deleteMembre(membre)" href="javascript:void(0);">
+                                    <i class="las la-trash-alt me-2"></i>Supprimer
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="8">
+                                <div class="text-center py-5">
+                                    <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                                    <p class="text-muted mt-3">Aucun membre trouvé</p>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <app-table-footer [total]="total$" />
+            </div>
+        </div>
+    </div>
+</div>

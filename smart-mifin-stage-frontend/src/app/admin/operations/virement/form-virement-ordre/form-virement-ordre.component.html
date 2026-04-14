@@ -1,0 +1,267 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Client Émetteur (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="CLI001"
+          formControlName="cliIdEmetteur"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Virement</label>
+        <select class="form-select form-select-lg" formControlName="type">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let type of typesVirement" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsVirement" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Ordre et Montant</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">Réf. Virement (VIR_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="id"
+          readonly
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Client Ordonnateur (CLI_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="cliIdEmetteur"
+          [class.is-invalid]="isFieldInvalid('cliIdEmetteur')"
+        >
+          <option [value]="null">Sélectionner un client...</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.nom }} ({{ client.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('cliIdEmetteur')">
+          {{ getErrorMessage('cliIdEmetteur') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Montant du Virement (FCFA) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="150000"
+          formControlName="montant"
+          [class.is-invalid]="isFieldInvalid('montant')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('montant')">
+          {{ getErrorMessage('montant') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type de Virement <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="type"
+          [class.is-invalid]="isFieldInvalid('type')"
+        >
+          <option *ngFor="let type of typesVirement" [value]="type">
+            {{ type }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+          {{ getErrorMessage('type') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Détails du Bénéficiaire</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom du Bénéficiaire <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Nom du bénéficiaire (VIR_BENEFICIAIRE_NOM)"
+          formControlName="beneficiaireNom"
+          [class.is-invalid]="isFieldInvalid('beneficiaireNom')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('beneficiaireNom')">
+          {{ getErrorMessage('beneficiaireNom') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Compte / IBAN Bénéficiaire <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Numéro de compte (VIR_BENEFICIAIRE_COMPTE)"
+          formControlName="beneficiaireCompte"
+          [class.is-invalid]="isFieldInvalid('beneficiaireCompte')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('beneficiaireCompte')"
+        >
+          {{ getErrorMessage('beneficiaireCompte') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Banque Bénéficiaire <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="BOA SENEGAL / Code BIC (VIR_BANQUE_BENEFICIAIRE)"
+          formControlName="banqueBeneficiaire"
+          [class.is-invalid]="isFieldInvalid('banqueBeneficiaire')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('banqueBeneficiaire')"
+        >
+          {{ getErrorMessage('banqueBeneficiaire') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Statut et Exécution</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date d'Exécution Prévue <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="dateExecutionPrevue"
+          [class.is-invalid]="isFieldInvalid('dateExecutionPrevue')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('dateExecutionPrevue')"
+        >
+          {{ getErrorMessage('dateExecutionPrevue') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut du Virement <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="statut"
+          [class.is-invalid]="isFieldInvalid('statut')"
+        >
+          <option *ngFor="let statut of statutsVirement" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+          {{ getErrorMessage('statut') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Contrôle Sanction OK</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="controleSanction"
+        >
+          <option [value]="true">VRAI</option>
+          <option [value]="false">FAUX (Risque/Bloqué)</option>
+        </select>
+        <small class="text-muted"
+          >Résultat du filtrage LBC/FT (VIR_CONTROLE_SANCTION).</small
+        >
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date d'Exécution Réelle</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="dateExecutionReelle"
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Réf. Compensation (GIMAC/SWIFT)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="GIMAC240625A"
+          formControlName="referenceCompensation"
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Ordre de Masse (si lot)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="MASSE-001"
+          formControlName="ordreMasseId"
+        />
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour / Traiter' : "Enregistrer l'Ordre" }}
+      </button>
+    </div>
+  </form>
+</section>

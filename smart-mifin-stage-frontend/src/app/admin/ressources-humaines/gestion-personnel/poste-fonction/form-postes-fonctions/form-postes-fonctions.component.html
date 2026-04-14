@@ -1,0 +1,102 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Nom du Poste</label>
+<input type="text" class="form-control form-control-lg" placeholder="Chef d'Agence" formControlName="nom" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Niveau Hiérarchique</label>
+<select class="form-select form-select-lg" formControlName="niveauHierarchique">
+<option [value]="null">Tous</option>
+<option *ngFor="let niveau of niveaux" [value]="niveau">{{niveau}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Rattachement Agence</label>
+<select class="form-select form-select-lg" formControlName="agenceRattachement">
+<option [value]="null">Tous</option>
+<option [value]="true">Spécifique (VRAI)</option>
+<option [value]="false">Central (FAUX)</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Définition du Poste/Fonction (P.25)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Code du Poste (POS_CODE) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="CA-01"
+formControlName="code" [class.is-invalid]="isFieldInvalid('code')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('code')">
+{{getErrorMessage('code')}}
+</div>
+</div>
+<div class="col-md-8 col-sm-12 mb-3">
+<label class="form-label">Libellé du Poste (POS_NOM) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Chef d'Agence"
+formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+{{getErrorMessage('nom')}}
+</div>
+</div>
+</div>
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Hiérarchie et Délégation</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Niveau Hiérarchique (1 à 9) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="niveauHierarchique"
+[class.is-invalid]="isFieldInvalid('niveauHierarchique')">
+<option *ngFor="let niveau of niveaux" [value]="niveau">{{niveau}}</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('niveauHierarchique')">
+{{getErrorMessage('niveauHierarchique')}}
+</div>
+<small class="text-muted">Plus le niveau est élevé, plus les responsabilités sont grandes (DG=9).</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Rattachement Agence (POS_AGENCE_RATTACHEMENT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="agenceRattachement"
+[class.is-invalid]="isFieldInvalid('agenceRattachement')">
+<option [value]="true">VRAI (Poste rattaché à une agence physique)</option>
+<option [value]="false">FAUX (Poste central / Siège)</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('agenceRattachement')">
+{{getErrorMessage('agenceRattachement')}}
+</div>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Délégation Crédit Max (FCFA) <small style="color: red;">*</small></label>
+<input type="number" class="form-control form-control-lg" placeholder="500000"
+formControlName="delegationCreditMax" [class.is-invalid]="isFieldInvalid('delegationCreditMax')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('delegationCreditMax')">
+{{getErrorMessage('delegationCreditMax')}}
+</div>
+<small class="text-muted">Montant max. que ce poste peut valider sans escalade.</small>
+</div>
+</div>
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à jour le Poste' : 'Enregistrer le Poste' }}
+</button>
+</div>
+</form>
+</section>

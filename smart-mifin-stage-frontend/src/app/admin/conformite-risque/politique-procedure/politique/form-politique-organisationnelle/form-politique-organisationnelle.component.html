@@ -1,0 +1,193 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Titre de la Politique (POL_TITRE)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Politique LBC/FT"
+          formControlName="polTitre"
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Agent Responsable</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="polUtilisateurResponsable"
+        >
+          <option [value]="null">Tous les responsables</option>
+          <option *ngFor="let agent of agents" [value]="agent.id">
+            {{ agent.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Fiche de Gestion Documentaire (8.08)
+        </h5>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >Titre de la Politique (POL_TITRE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="polTitre"
+          [class.is-invalid]="isFieldInvalid('polTitre')"
+          [readonly]="isEditMode"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('polTitre')">
+          {{ getErrorMessage('polTitre') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Version du Document (POL_VERSION)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg fw-bold"
+          formControlName="polVersion"
+          [class.is-invalid]="isFieldInvalid('polVersion')"
+        />
+      </div>
+    </div>
+
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-warning border-bottom pb-2">
+          Cycle de Vie et Responsabilité
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date d'Approbation (POL_DATE_APPROBATION)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="polDateApprobation"
+          [class.is-invalid]="isFieldInvalid('polDateApprobation')"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Prochaine Revue (POL_PROCHAINE_REVUE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="polProchaineRevue"
+          [class.is-invalid]="isFieldInvalid('polProchaineRevue')"
+        />
+        <small class="text-muted"
+          >Pour garantir la validité réglementaire, la revue est souvent
+          annuelle.</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Propriétaire (POL_UTILISATEUR_RESPONSABLE)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="polUtilisateurResponsable"
+          [class.is-invalid]="isFieldInvalid('polUtilisateurResponsable')"
+        >
+          <option [value]="null">Sélectionner un agent...</option>
+          <option *ngFor="let agent of agents" [value]="agent.id">
+            {{ agent.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-success border-bottom pb-2">Conformité et Document</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-8 col-sm-12 mb-3">
+        <label class="form-label"
+          >Référence Document Stocké (POL_DOCUMENT_REF)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="GED/POL/LBCFT/V1.1.pdf"
+          formControlName="polDocumentRef"
+          [class.is-invalid]="isFieldInvalid('polDocumentRef')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('polDocumentRef')">
+          {{ getErrorMessage('polDocumentRef') }}
+        </div>
+        <small class="text-muted"
+          >Chemin sécurisé vers le fichier PDF de la politique approuvée.</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Formation Obligatoire ? (POL_OBLIGATION_FORMATION)</label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="polObligationFormation"
+        >
+          <option [value]="true">OUI</option>
+          <option [value]="false">NON</option>
+        </select>
+        <small class="text-muted"
+          >Si OUI, cela déclenche le suivi dans 7.08.</small
+        >
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Enregistrer la Revue / Version'
+            : 'Enregistrer la Politique'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

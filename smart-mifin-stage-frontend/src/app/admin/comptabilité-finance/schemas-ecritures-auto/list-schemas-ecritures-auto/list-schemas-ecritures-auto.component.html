@@ -1,0 +1,137 @@
+<!-- Breadcrumb -->
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Schémas d'Écritures Automatiques</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Schémas d'Écritures Auto</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Modèles d'Écritures Comptables (P.22)</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddSEAModal('lg')">
+                <i class="las la-plus me-1"></i> Nouveau Schéma
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des schémas -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" sortable="seaId" (sort)="onSort($event)">ID</th>
+              <th scope="col" sortable="seaLibelle" (sort)="onSort($event)">Libellé du Schéma</th>
+              <th scope="col" sortable="trxTypeNom" (sort)="onSort($event)">Transaction Déclencheur</th>
+              <th scope="col" sortable="seaPccDebit" (sort)="onSort($event)">Compte Débité (GL)</th>
+              <th scope="col" sortable="seaPccCredit" (sort)="onSort($event)">Compte Crédité (GL)</th>
+              <th scope="col" sortable="seaFormuleCalcul" (sort)="onSort($event)">Formule</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (sea of displaySEAs; track sea.seaId) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{sea?.seaId}}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold text-primary">{{sea?.seaLibelle}}</span>
+                  </td>
+                  <td>
+                    <span class="text-muted">{{sea?.trxTypeId}}</span> - {{sea?.trxTypeNom}}
+                  </td>
+                  <td>
+                    <span class="fw-bold">{{sea?.seaPccDebit}}</span>
+                    <br>
+                    <small class="text-info">{{sea?.pccDebitLibelle}}</small>
+                  </td>
+                  <td>
+                    <span class="fw-bold">{{sea?.seaPccCredit}}</span>
+                    <br>
+                    <small class="text-success">{{sea?.pccCreditLibelle}}</small>
+                  </td>
+                  <td>
+                    <code>{{sea?.seaFormuleCalcul}}</code>
+                  </td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Schéma d'écriture détaillé">
+                        <i class="las la-clipboard-list text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-primary" (click)="openEditSEAModal(sea)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucun schéma d'écriture automatique trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pied de page du tableau (Pagination intégrée) -->
+        <div class="d-flex justify-content-between p-2">
+          <span class="text-muted">
+            Total: <b>{{totalSEAs | number}}</b> schémas affichés
+          </span>
+
+          <ngb-pagination
+            [collectionSize]="totalSEAs"
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            (pageChange)="handlePageChange($event)">
+          </ngb-pagination>
+
+          <select class="form-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="handlePageSizeChange()">
+            <option [ngValue]="5">5 éléments par page</option>
+            <option [ngValue]="10">10 éléments par page</option>
+            <option [ngValue]="25">25 éléments par page</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

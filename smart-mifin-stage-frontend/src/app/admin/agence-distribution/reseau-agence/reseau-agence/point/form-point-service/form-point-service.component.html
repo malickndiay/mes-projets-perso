@@ -1,0 +1,204 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agence de Rattachement (AGE_ID)</label>
+        <select class="form-select form-select-lg" formControlName="ageId">
+          <option [value]="null">Toutes les Agences</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type de Point (TPS_ID)</label>
+        <select class="form-select form-select-lg" formControlName="tpsId">
+          <option [value]="null">Tous les Types</option>
+          <option *ngFor="let type of typesPointsService" [value]="type.id">
+            {{ type.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Actif</label>
+        <select class="form-select form-select-lg" formControlName="estActif">
+          <option [value]="null">Tous</option>
+          <option [value]="true">ACTIF</option>
+          <option [value]="false">INACTIF</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Définition du Point de Service (12.02)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agence de Rattachement (AGE_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="ageId"
+          [class.is-invalid]="isFieldInvalid('ageId')"
+        >
+          <option [value]="null">Sélectionner l'agence principale...</option>
+          <option *ngFor="let agence of agences" [value]="agence.id">
+            {{ agence.nom }} (ID: {{ agence.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ageId')">
+          {{ getErrorMessage('ageId') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type de Point Service (TPS_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="tpsId"
+          [class.is-invalid]="isFieldInvalid('tpsId')"
+        >
+          <option *ngFor="let type of typesPointsService" [value]="type.id">
+            {{ type.nom }} (ID: {{ type.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('tpsId')">
+          {{ getErrorMessage('tpsId') }}
+        </div>
+        <small class="text-muted"
+          >Classification basée sur P.35 TYPES_POINTS_SERVICE.</small
+        >
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom Descriptif du Point (POS_NOM)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Centre Collecteur Marché Central"
+          formControlName="nom"
+          [class.is-invalid]="isFieldInvalid('nom')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+          {{ getErrorMessage('nom') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Adresse / Localisation (POS_ADRESSE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="En face de la grande mosquée"
+          formControlName="adresse"
+          [class.is-invalid]="isFieldInvalid('adresse')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('adresse')">
+          {{ getErrorMessage('adresse') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Opérations et Statut</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Horaires d'Ouverture (POS_HORAIRE_OUVERTURE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Lun-Ven : 08:00 - 15:00"
+          formControlName="horaireOuverture"
+          [class.is-invalid]="isFieldInvalid('horaireOuverture')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('horaireOuverture')"
+        >
+          {{ getErrorMessage('horaireOuverture') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Est un Guichet Caisse ? (POS_EST_GUICHET_CAISSE)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="estGuichetCaisse"
+          [class.is-invalid]="isFieldInvalid('estGuichetCaisse')"
+        >
+          <option [value]="true">
+            VRAI (Gestion des espèces et caisse 4.02)
+          </option>
+          <option [value]="false">
+            FAUX (Uniquement informations ou services)
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut d'Activité (POS_EST_ACTIF)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="estActif"
+          [class.is-invalid]="isFieldInvalid('estActif')"
+        >
+          <option [value]="true">ACTIF / Ouvert</option>
+          <option [value]="false">INACTIF / Fermé</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{
+          isEditMode
+            ? 'Mettre à jour le Point de Service'
+            : 'Enregistrer le Point de Service'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

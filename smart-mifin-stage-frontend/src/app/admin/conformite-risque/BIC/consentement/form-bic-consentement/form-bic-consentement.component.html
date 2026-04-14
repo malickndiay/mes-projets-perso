@@ -1,0 +1,112 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Client (CLI_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="CLI001" formControlName="cliId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Type de Consentement</label>
+<select class="form-select form-select-lg" formControlName="bccType">
+<option [value]="null">Tous</option>
+<option *ngFor="let type of typesConsentement" [value]="type">{{type}}</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut</label>
+<select class="form-select form-select-lg" formControlName="bccStatut">
+<option [value]="null">Tous</option>
+<option [value]="true">Accordé</option>
+<option [value]="false">Refusé/Révoqué</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Enregistrement du Consentement BIC (8.09)</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Client (CLI_ID) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="cliId"
+[class.is-invalid]="isFieldInvalid('cliId')">
+<option [value]="null">Sélectionner le client...</option>
+<option *ngFor="let client of clientsMock" [value]="client.id">{{client.nom}} ({{client.id}})</option>
+</select>
+<div class="invalid-feedback" *ngIf="isFieldInvalid('cliId')">
+{{getErrorMessage('cliId')}}
+</div>
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Objet (BCC_TYPE) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="bccType">
+<option *ngFor="let type of typesConsentement" [value]="type">{{type}}</option>
+</select>
+<small class="text-muted">Alimentation = Envoi de données de crédit ; Consultation = Réception de rapport.</small>
+</div>
+</div>
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut du Consentement (BCC_STATUT) <small style="color: red;">*</small></label>
+<select class="form-select form-select-lg" formControlName="bccStatut">
+<option [value]="true">VRAI (Accordé)</option>
+<option [value]="false">FAUX (Refusé/Révoqué)</option>
+</select>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'Obtention <small style="color: red;">*</small></label>
+<input type="datetime-local" class="form-control form-control-lg bg-light"
+formControlName="bccDateObtention" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date d'Expiration (Optionnel)</label>
+<input type="date" class="form-control form-control-lg" formControlName="bccDateExpiration" />
+<small class="text-muted">La durée légale typique est de 3 ans.</small>
+</div>
+</div>
+
+<div class="row mb-4 mt-4">
+<div class="col-12">
+<h5 class="text-warning border-bottom pb-2">Piste d'Audit et Justification</h5>
+</div>
+</div>
+<div class="row">
+<div class="col-12 mb-3">
+<label class="form-label">Référence Preuve Audit (BCC_JOURNAL_PISTE_AUDIT) <small style="color: red;">*</small></label>
+<input type="text" class="form-control form-control-lg" placeholder="Ref: SYS-FORM-AGENCE-1234"
+formControlName="bccJournalPisteAudit" [class.is-invalid]="isFieldInvalid('bccJournalPisteAudit')" />
+<div class="invalid-feedback" *ngIf="isFieldInvalid('bccJournalPisteAudit')">
+{{getErrorMessage('bccJournalPisteAudit')}}
+</div>
+<small class="text-muted">Référence du formulaire signé, du log d'application mobile ou de l'enregistrement vocal (226).</small>
+</div>
+</div>
+
+@if (isEditMode && form.get('bccStatut')?.value === false) {
+    <div class="row mt-3 p-3 border rounded border-danger">
+        <div class="col-12">
+            <label class="form-label text-danger">Justification de la Révocation/Refus (Requis pour la conformité)</label>
+            <textarea class="form-control" rows="3" formControlName="revocationJustification" placeholder="Décrire la cause du refus ou les conditions de révocation par le client."></textarea>
+        </div>
+    </div>
+}
+
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+<button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+{{ isEditMode ? 'Mettre à Jour le Consentement' : 'Enregistrer le Consentement BIC' }}
+</button>
+</div>
+</form>
+</section>

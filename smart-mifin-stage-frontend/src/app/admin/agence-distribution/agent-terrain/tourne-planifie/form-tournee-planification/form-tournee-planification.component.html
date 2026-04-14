@@ -1,0 +1,218 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Agent Responsable (ATR_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="RAG001"
+          formControlName="atrId"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date Prévue (Minimum)</label>
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="touDatePrévueMin"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="touStatut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsTournee" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Planification de la Mission (12.05)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Agent de Terrain Responsable (ATR_ID)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="atrId"
+          [class.is-invalid]="isFieldInvalid('atrId')"
+        >
+          <option [value]="null">Sélectionner l'agent...</option>
+          <option *ngFor="let agent of agentsTerrain" [value]="agent.id">
+            {{ agent.nom }} ({{ agent.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('atrId')">
+          {{ getErrorMessage('atrId') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date Prévue (TOU_DATE_PRÉVUE)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="touDatePrévue"
+          [class.is-invalid]="isFieldInvalid('touDatePrévue')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('touDatePrévue')">
+          {{ getErrorMessage('touDatePrévue') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut Actuel (TOU_STATUT) <small style="color: red">*</small></label
+        >
+        <select class="form-select form-select-lg" formControlName="touStatut">
+          <option *ngFor="let statut of statutsTournee" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label"
+          >Objectif Principal (TOU_OBJECTIF_PRINCIPAL)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Collecte de fonds Hebdomadaire dans la zone X"
+          formControlName="touObjectifPrincipal"
+          [class.is-invalid]="isFieldInvalid('touObjectifPrincipal')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('touObjectifPrincipal')"
+        >
+          {{ getErrorMessage('touObjectifPrincipal') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Logistique et Fonds</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Description Détaillée de l'Itinéraire (TOU_DESCRIPTION_ITINERAIRE)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="3"
+          formControlName="touDescriptionItinéraire"
+          [class.is-invalid]="isFieldInvalid('touDescriptionItinéraire')"
+        ></textarea>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('touDescriptionItinéraire')"
+        >
+          {{ getErrorMessage('touDescriptionItinéraire') }}
+        </div>
+        <small class="text-muted"
+          >Liste des points de service (12.02) ou des clients à visiter.</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Point de Départ (Geolocalisation) (TOU_GEOLOCALISATION_DÉPART)</label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="14.693, -17.448"
+          formControlName="touGeolocalisationDépart"
+        />
+        <small class="text-muted"
+          >Généralement les coordonnées de l'agence de rattachement.</small
+        >
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Montant de Dotation (Float) (TOU_MONTANT_DOTATION)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="50000"
+          formControlName="touMontantDotation"
+          [class.is-invalid]="isFieldInvalid('touMontantDotation')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('touMontantDotation')"
+        >
+          {{ getErrorMessage('touMontantDotation') }}
+        </div>
+        <small class="text-muted"
+          >Espèces ou fonds de flottant remis à l'agent avant la tournée
+          (4.06).</small
+        >
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date/Heure Remontée Fonds Prévue (TOU_DATE_REMONTEE_FONDS)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="touDateRemontéeFonds"
+          [class.is-invalid]="isFieldInvalid('touDateRemontéeFonds')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('touDateRemontéeFonds')"
+        >
+          {{ getErrorMessage('touDateRemontéeFonds') }}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour la Tournée' : 'Planifier la Tournée' }}
+      </button>
+    </div>
+  </form>
+</section>

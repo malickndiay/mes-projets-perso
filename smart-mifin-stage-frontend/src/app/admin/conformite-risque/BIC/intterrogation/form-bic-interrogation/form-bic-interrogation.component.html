@@ -1,0 +1,83 @@
+<section *ngIf="isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row">
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Client (CLI_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="CLI001" formControlName="cliId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Demande Crédit (DCR_ID)</label>
+<input type="text" class="form-control form-control-lg" placeholder="DR001" formControlName="dcrId" />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Avis de Conformité</label>
+<select class="form-select form-select-lg" formControlName="binAvisConformite">
+<option [value]="null">Tous</option>
+<option *ngFor="let avis of avisConformite" [value]="avis">{{avis}}</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div class="modal-footer mt-3">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+</div>
+</div>
+</form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px;">
+<form [formGroup]="form">
+<div class="row mb-4">
+<div class="col-12">
+<h5 class="text-primary border-bottom pb-2">Rapport d'Interrogation BIC N° {{modelData?.id}} (8.11)</h5>
+</div>
+</div>
+
+<div class="row bg-light p-3 mb-4 rounded">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Client Interrogé</label>
+<input type="text" class="form-control" [value]="modelData?.nomClient + ' (' + modelData?.cliId + ')'" readonly />
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Demande de Crédit Liée</label>
+<input type="text" class="form-control" [value]="modelData?.dcrId + ' - ' + modelData?.referenceCredit" readonly />
+<small class="text-muted">Référence à C.3.01.</small>
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Date de la Requête (BIN_DATE_INTERROGATION)</label>
+<input type="text" class="form-control" formControlName="binDateInterrogation" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Statut du Retour (BIN_STATUT_RETOUR)</label>
+<input type="text" class="form-control fw-bold" formControlName="binStatutRetour" readonly />
+</div>
+<div class="col-md-4 col-sm-12 mb-3">
+<label class="form-label">Score BIC Recueilli (BIN_SCORE_RECUEILLI)</label>
+<input type="text" class="form-control fs-5 fw-bold text-end" [value]="modelData?.binScoreRecueilli || 'N/A'" readonly />
+</div>
+</div>
+
+<div class="row mb-4 mt-4 p-3 border rounded" [ngClass]="{'border-danger': isIncidentNegatif(), 'border-success': !isIncidentNegatif()}">
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Avis de Conformité (BIN_AVIS_CONFORMITE)</label>
+<input type="text" class="form-control fs-5 fw-bold" [value]="modelData?.binAvisConformite" readonly />
+</div>
+<div class="col-md-6 col-sm-12 mb-3">
+<label class="form-label">Référence Fichier Rapport (Archivage sécurisé)</label>
+<input type="text" class="form-control" formControlName="binFichierRapport" readonly />
+</div>
+<div class="col-12" *ngIf="isIncidentNegatif()">
+    <div class="alert alert-danger">
+        **ATTENTION :** La présence d'un **Incident Négatif** (retards de paiement ou défauts enregistrés) nécessite une révision immédiate du [9] *EFL_CONFORMITE_BIC* et une justification détaillée de la décision de crédit (3.04).
+    </div>
+</div>
+</div>
+
+<div class="modal-footer mt-4">
+<button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+<button type="button" class="btn btn-primary" (click)="close()">
+    Consulter le Rapport Archivé
+</button>
+</div>
+</form>
+</section>

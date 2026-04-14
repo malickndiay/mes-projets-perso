@@ -1,0 +1,155 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Plan Comptable</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0);">Comptabilité et Finance</a></li>
+            <li class="breadcrumb-item active">Plan Comptable</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Contenu principal -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">Comptes Généraux (GL)</h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openSearchModal()" title="Rechercher">
+                <i class="las la-search"></i>
+              </button>
+              <button type="button" class="btn btn-info btn-sm" title="Importer">
+                <i class="las la-file-upload"></i>
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" (click)="exportToExcel()" title="Exporter">
+                <i class="las la-file-download"></i>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" (click)="openAddPCCModal('lg')">
+                <i class="las la-plus me-1"></i> Nouveau Compte
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <!-- En-tête du tableau (recherche, filtres) -->
+        <app-table-header />
+        <!-- Tableau des comptes -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+            <tr>
+              <!-- Colonnes triables -->
+              <th scope="col" sortable="pccId" (sort)="onSort($event)">Numéro GL</th>
+              <th scope="col" sortable="pccLibelle" (sort)="onSort($event)">Libellé du Compte</th>
+              <th scope="col" sortable="pccClasse" (sort)="onSort($event)">Classe</th>
+              <th scope="col" sortable="pccCategorie" (sort)="onSort($event)">Catégorie</th>
+              <th scope="col" sortable="pccNature" (sort)="onSort($event)">Nature (Solde normal)</th>
+              <th scope="col" sortable="pccAgenceRestriction" (sort)="onSort($event)">Restr. Agence</th>
+              <th scope="col" sortable="pccDateCreation" (sort)="onSort($event)">Date création</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Utilisation de la liste locale displayPCCs -->
+              @for (pcc of displayPCCs; track pcc.pccId) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{pcc?.pccId}}</span>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-semibold">{{pcc?.pccLibelle}}</span>
+                    </div>
+                  </td>
+                  <td>{{pcc?.pccClasse}}</td>
+                  <td>
+                  <span class="badge" [ngClass]="getCategorieBadgeClass(pcc.pccCategorie)">
+                    {{pcc?.pccCategorie}}
+                  </span>
+                  </td>
+                  <td>
+                  <span class="badge" [ngClass]="getNatureBadgeClass(pcc.pccNature)">
+                    {{pcc?.pccNature}}
+                  </span>
+                  </td>
+                  <td>
+                  <span class="badge" [ngClass]="pcc.pccAgenceRestriction ? 'bg-danger' : 'bg-success'">
+                    {{pcc.pccAgenceRestriction ? 'Oui' : 'Non'}}
+                  </span>
+                  </td>
+                  <td>{{pcc?.pccDateCreation | date:'dd/MM/yyyy'}}</td>
+                  <td class="text-end" style="min-width: 150px;">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a href="javascript:void(0);" class="me-2" title="Schémas d'écritures">
+                        <i class="las la-book text-primary fs-20"></i>
+                      </a>
+                      <a href="javascript:void(0);" class="me-2" title="Historique">
+                        <i class="las la-history text-primary fs-20"></i>
+                      </a>
+                      <a class="dropdown-toggle arrow-none" ngbDropdownToggle href="javascript:void(0);" role="button">
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end" ngbDropdownMenu>
+                        <a class="dropdown-item text-info" (click)="viewPCC(pcc)" href="javascript:void(0);"><i
+                          class="las la-eye me-2"></i>Voir détails</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-primary" (click)="openEditPCCModal(pcc)"
+                           href="javascript:void(0);"><i class="las la-edit me-2"></i>Modifier</a>
+                        <!-- Simulation de la suppression -->
+                        <a class="dropdown-item text-danger" href="javascript:void(0);"><i
+                          class="las la-trash-alt me-2"></i>Supprimer</a>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="text-center py-5">
+                      <i class="las la-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                      <p class="text-muted mt-3">Aucun compte comptable trouvé</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pied de page du tableau (Pagination interne sans TableService) -->
+        <div class="d-flex justify-content-between p-2">
+          <span class="text-muted">
+            Total: <b>{{totalPCCs | number}}</b> comptes affichés
+          </span>
+
+          <ngb-pagination
+            [collectionSize]="totalPCCs"
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [rotate]="true"
+            [boundaryLinks]="true"
+            (pageChange)="handlePageChange($event)">
+          </ngb-pagination>
+
+          <select class="form-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="handlePageSizeChange()">
+            <option [ngValue]="5">5 éléments par page</option>
+            <option [ngValue]="10">10 éléments par page</option>
+            <option [ngValue]="25">25 éléments par page</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

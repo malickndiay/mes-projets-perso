@@ -1,0 +1,311 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">ID Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="ID Produit"
+          formControlName="id"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Code Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Code Produit"
+          formControlName="codeProduit"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Nom Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Nom commercial"
+          formControlName="nomProduit"
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut</label>
+        <select class="form-select form-select-lg" formControlName="statut">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsProduit" [value]="statut.code">
+            {{ statut.libelle }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Type d'Intérêts</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="typeInterets"
+        >
+          <option [value]="null">Tous</option>
+          <option *ngFor="let type of typesInterets" [value]="type.code">
+            {{ type.libelle }}
+          </option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Identification et Généralités
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Produit</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          formControlName="id"
+          readonly
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Code Produit <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="EPG-JEUNE"
+          formControlName="codeProduit"
+          [class.is-invalid]="isFieldInvalid('codeProduit')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('codeProduit')">
+          {{ getErrorMessage('codeProduit') }}
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Nom Commercial <small style="color: red">*</small></label
+        >
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="Compte Épargne Jeune"
+          formControlName="nomProduit"
+          [class.is-invalid]="isFieldInvalid('nomProduit')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('nomProduit')">
+          {{ getErrorMessage('nomProduit') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="statut"
+          [class.is-invalid]="isFieldInvalid('statut')"
+        >
+          <option *ngFor="let statut of statutsProduit" [value]="statut.code">
+            {{ statut.libelle }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+          {{ getErrorMessage('statut') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Conditions Financières</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Ouverture Min (FCFA) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="0"
+          formControlName="soldeOuvertureMin"
+          [class.is-invalid]="isFieldInvalid('soldeOuvertureMin')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('soldeOuvertureMin')"
+        >
+          {{ getErrorMessage('soldeOuvertureMin') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Min Rémunéré (FCFA) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="0"
+          formControlName="soldeMinRemunere"
+          [class.is-invalid]="isFieldInvalid('soldeMinRemunere')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('soldeMinRemunere')"
+        >
+          {{ getErrorMessage('soldeMinRemunere') }}
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Plafond Dépôt Max (FCFA)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="Laisser vide si illimité"
+          formControlName="plafondDepotMax"
+          min="0"
+        />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label"
+          >Taux Annuel (%) <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="3.5"
+          formControlName="tauxAnnuel"
+          [class.is-invalid]="isFieldInvalid('tauxAnnuel')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('tauxAnnuel')">
+          {{ getErrorMessage('tauxAnnuel') }}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Type d'Intérêts <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="typeInterets"
+          [class.is-invalid]="isFieldInvalid('typeInterets')"
+        >
+          <option *ngFor="let type of typesInterets" [value]="type.code">
+            {{ type.libelle }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('typeInterets')">
+          {{ getErrorMessage('typeInterets') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Période de Capitalisation <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="periodeCapitalisation"
+          [class.is-invalid]="isFieldInvalid('periodeCapitalisation')"
+        >
+          <option *ngFor="let periode of periodes" [value]="periode.code">
+            {{ periode.libelle }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('periodeCapitalisation')"
+        >
+          {{ getErrorMessage('periodeCapitalisation') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Support Physique <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="supportPhysique"
+          [class.is-invalid]="isFieldInvalid('supportPhysique')"
+        >
+          <option *ngFor="let support of supports" [value]="support.code">
+            {{ support.libelle }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('supportPhysique')">
+          {{ getErrorMessage('supportPhysique') }}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Options et Conformité (Oui/Non)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Épargne Forcée Requise</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="epargneForceeRequise"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Gestion des Oppositions</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="gestionOppositions"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Retenue Fiscale (IRCM)</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="fiscaliteApplicable"
+        >
+          <option [value]="false">NON</option>
+          <option [value]="true">OUI</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

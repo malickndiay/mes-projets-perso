@@ -1,0 +1,199 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Compte Float (PCO_ID)</label>
+        <select class="form-select form-select-lg" formControlName="pcoId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let compte of comptesFloat" [value]="compte.id">
+            {{ compte.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Alerte</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="fltStatutAlerte"
+        >
+          <option [value]="null">Tous</option>
+          <option *ngFor="let statut of statutsAlerte" [value]="statut">
+            {{ statut }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de Relevé (Min)</label>
+        <input
+          type="date"
+          class="form-control form-control-lg"
+          formControlName="fltDateHeureMin"
+        />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">
+          Détails du Relevé de Solde Flottant (4.06)
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Compte Flottant (PCO_ID) <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="pcoId"
+          [class.is-invalid]="isFieldInvalid('pcoId')"
+        >
+          <option [value]="null">Sélectionner un compte float...</option>
+          <option *ngFor="let compte of comptesFloat" [value]="compte.id">
+            {{ compte.nom }} (ID: {{ compte.id }})
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('pcoId')">
+          {{ getErrorMessage('pcoId') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Date et Heure du Relevé <small style="color: red">*</small></label
+        >
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="fltDateHeure"
+          [class.is-invalid]="isFieldInvalid('fltDateHeure')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('fltDateHeure')">
+          {{ getErrorMessage('fltDateHeure') }}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut Alerte (Calculé)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg bg-light"
+          formControlName="fltStatutAlerte"
+          readonly
+        />
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Données de Solde (FCFA)</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Opérateur (FLT_SOLDE_MM_OPÉRATEUR)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="5000000"
+          formControlName="fltSoldeMmOperateur"
+          [class.is-invalid]="isFieldInvalid('fltSoldeMmOperateur')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('fltSoldeMmOperateur')"
+        >
+          {{ getErrorMessage('fltSoldeMmOperateur') }}
+        </div>
+        <small class="text-muted"
+          >Valeur remontée par l'opérateur MM (API ou Fichier).</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label"
+          >Solde Système (FLT_SOLDE_SYSTÈME)
+          <small style="color: red">*</small></label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="5000000"
+          formControlName="fltSoldeSysteme"
+          [class.is-invalid]="isFieldInvalid('fltSoldeSysteme')"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('fltSoldeSysteme')">
+          {{ getErrorMessage('fltSoldeSysteme') }}
+        </div>
+        <small class="text-muted"
+          >Solde théorique selon les transactions du 4.01.</small
+        >
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Écart (FLT_ECART)</label>
+        <input
+          type="number"
+          class="form-control form-control-lg bg-light"
+          formControlName="fltEcart"
+          readonly
+        />
+        <small class="text-muted"
+          >Écart = Solde Opérateur - Solde Système.</small
+        >
+      </div>
+    </div>
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Mouvements Récents</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Dernier Mouvement de Réapprovisionnement/Délestage (FCFA)</label
+        >
+        <input
+          type="number"
+          class="form-control form-control-lg"
+          placeholder="0"
+          formControlName="fltMouvementReappro"
+          [class.is-invalid]="isFieldInvalid('fltMouvementReappro')"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('fltMouvementReappro')"
+        >
+          {{ getErrorMessage('fltMouvementReappro') }}
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="form.invalid && !isSearch"
+        (click)="save()"
+      >
+        {{
+          isEditMode ? "Mettre à jour l'historique" : 'Enregistrer le Relevé'
+        }}
+      </button>
+    </div>
+  </form>
+</section>

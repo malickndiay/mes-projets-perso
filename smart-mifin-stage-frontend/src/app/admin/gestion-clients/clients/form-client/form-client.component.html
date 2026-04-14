@@ -1,0 +1,280 @@
+<ng-container *ngIf="form">
+  <section *ngIf="!isSearch">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              {{ isEditMode ? 'Modifier le Client' : 'Nouveau Client' }}
+            </h4>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <form [formGroup]="form" method="post">
+          <ul ngbNav #nav="ngbNav" [(activeId)]="activeId" class="nav-tabs">
+            <li [ngbNavItem]="1">
+              <a ngbNavLink>Informations&nbsp;&nbsp;générales</a>
+              <ng-template ngbNavContent>
+                <div class="tab-pane show active pt-3 ">
+                  <h4 class="card-title my-6 fs-15">Informations&nbsp;&nbsp;générales</h4>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-3" *ngIf="isEditMode">
+                      <label class="form-label">ID Client</label>
+                      <input type="text" class="form-control" formControlName="id" readonly />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Type de client <span class="text-danger">*</span></label>
+                      <select class="form-select" formControlName="type" [class.is-invalid]="isFieldInvalid('type')">
+                        <option *ngFor="let type of typesClient" [value]="type.code">{{type.libelle}}</option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('type')">
+                        {{getErrorMessage('type')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Nom <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Nom"
+                             formControlName="nom" [class.is-invalid]="isFieldInvalid('nom')" />
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('nom')">
+                        {{getErrorMessage('nom')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="form.get('type')?.value === 'PHYSIQUE'">
+                      <label class="form-label">Prénom <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="Prénom"
+                             formControlName="prenom" [class.is-invalid]="isFieldInvalid('prenom')" />
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('prenom')">
+                        {{getErrorMessage('prenom')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+                      <input type="text" class="form-control" placeholder="+221 77 123 45 67"
+                             formControlName="telephone" [class.is-invalid]="isFieldInvalid('telephone')" />
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('telephone')">
+                        {{getErrorMessage('telephone')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Email</label>
+                      <input type="email" class="form-control" placeholder="email@example.com"
+                             formControlName="email" [class.is-invalid]="isFieldInvalid('email')" />
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+                        {{getErrorMessage('email')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="form.get('type')?.value === 'PHYSIQUE'">
+                      <label class="form-label">Nationalité</label>
+                      <select class="form-select" formControlName="nationalite">
+                        <option [value]="null">Sélectionner...</option>
+                        <option *ngFor="let nat of nationalites" [value]="nat.name">{{nat.description}}</option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="form.get('type')?.value === 'PHYSIQUE'">
+                      <label class="form-label">Situation familiale</label>
+                      <select class="form-select" formControlName="situationFamiliale">
+                        <option [value]="null">Sélectionner...</option>
+                        <option *ngFor="let sit of situationFamiliale" [value]="sit.name">{{sit.description}}</option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="form.get('type')?.value === 'PHYSIQUE'">
+                      <label class="form-label">Profession</label>
+                      <input type="text" class="form-control" placeholder="Profession" formControlName="profession" />
+                    </div>
+
+                    <div class="col-md-6 mb-3" *ngIf="form.get('type')?.value === 'PHYSIQUE'">
+                      <label class="form-label">Nombre d'enfants</label>
+                      <input type="number" class="form-control" placeholder="0" formControlName="nombreEnfants" min="0" />
+                    </div>
+                  </div>
+
+                  <div class="mt-4 d-flex justify-content-end">
+                    <button type="button" (click)="goToStep(2)" class="btn btn-primary">Suivant</button>
+                  </div>
+                </div>
+              </ng-template>
+            </li>
+
+            <li [ngbNavItem]="2">
+              <a ngbNavLink>Profil&nbsp;&nbsp;et&nbsp;&nbsp;contact</a>
+              <ng-template ngbNavContent>
+                <div class="tab-pane show active pt-3">
+                  <h4 class="card-title my-4 fs-15">Profil&nbsp;&nbsp;et&nbsp;&nbsp;contact</h4>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Agence <span class="text-danger">*</span></label>
+                      <select class="form-select" formControlName="agence" [class.is-invalid]="isFieldInvalid('agence')">
+                        <option [value]="null">Sélectionner...</option>
+                        <option *ngFor="let agence of agences" [value]="agence">{{agence}}</option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('agence')">
+                        {{getErrorMessage('agence')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Segment <span class="text-danger">*</span></label>
+                      <select class="form-select" formControlName="segment" [class.is-invalid]="isFieldInvalid('segment')">
+                        <option [value]="null">Sélectionner...</option>
+                        <option *ngFor="let segment of segments" [value]="segment">{{segment}}</option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('segment')">
+                        {{getErrorMessage('segment')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Statut <span class="text-danger">*</span></label>
+                      <select class="form-select" formControlName="statut" [class.is-invalid]="isFieldInvalid('statut')">
+                        <option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('statut')">
+                        {{getErrorMessage('statut')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Statut KYC <span class="text-danger">*</span></label>
+                      <select class="form-select" formControlName="statutKYC" [class.is-invalid]="isFieldInvalid('statutKYC')">
+                        <option *ngFor="let kyc of statutsKYC" [value]="kyc.code">{{kyc.libelle}}</option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('statutKYC')">
+                        {{getErrorMessage('statutKYC')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Date de création <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" formControlName="dateCreation"
+                             [class.is-invalid]="isFieldInvalid('dateCreation')" />
+                      <div class="invalid-feedback" *ngIf="isFieldInvalid('dateCreation')">
+                        {{getErrorMessage('dateCreation')}}
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Solde épargne (FCFA)</label>
+                      <input type="number" class="form-control" placeholder="0" formControlName="soldeEpargne" min="0" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Crédit en cours (FCFA)</label>
+                      <input type="number" class="form-control" placeholder="0" formControlName="creditEnCours" min="0" />
+                    </div>
+
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Adresse complète</label>
+                      <textarea class="form-control" placeholder="Adresse complète"
+                                formControlName="adresseComplete" rows="3"></textarea>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 d-flex justify-content-between">
+                    <button type="button" (click)="goToStep(1)" class="btn btn-secondary">Précédent</button>
+                    <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+                      {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+                    </button>
+                  </div>
+                </div>
+              </ng-template>
+            </li>
+          </ul>
+
+          <div class="tab-content pt-3">
+            <div [ngbNavOutlet]="nav"></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section *ngIf="isSearch" style="padding: 20px;">
+    <form [formGroup]="form">
+      <div class="row">
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">ID Client</label>
+          <input type="text" class="form-control form-control-lg" placeholder="ID Client" formControlName="id" />
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Type</label>
+          <select class="form-select form-select-lg" formControlName="type">
+            <option [value]="null">Tous</option>
+            <option *ngFor="let type of typesClient" [value]="type.code">{{type.libelle}}</option>
+          </select>
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control form-control-lg" placeholder="Nom" formControlName="nom" />
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Prénom</label>
+          <input type="text" class="form-control form-control-lg" placeholder="Prénom" formControlName="prenom" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Téléphone</label>
+          <input type="text" class="form-control form-control-lg" placeholder="Téléphone" formControlName="telephone" />
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control form-control-lg" placeholder="Email" formControlName="email" />
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Segment</label>
+          <select class="form-select form-select-lg" formControlName="segment">
+            <option [value]="null">Tous</option>
+            <option *ngFor="let segment of segments" [value]="segment">{{segment}}</option>
+          </select>
+        </div>
+        <div class="col-md-3 col-sm-12 mb-3">
+          <label class="form-label">Agence</label>
+          <select class="form-select form-select-lg" formControlName="agence">
+            <option [value]="null">Toutes</option>
+            <option *ngFor="let agence of agences" [value]="agence">{{agence}}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 col-sm-12 mb-3">
+          <label class="form-label">Statut</label>
+          <select class="form-select form-select-lg" formControlName="statut">
+            <option [value]="null">Tous</option>
+            <option *ngFor="let statut of statuts" [value]="statut.code">{{statut.libelle}}</option>
+          </select>
+        </div>
+        <div class="col-md-4 col-sm-12 mb-3">
+          <label class="form-label">Statut KYC</label>
+          <select class="form-select form-select-lg" formControlName="statutKYC">
+            <option [value]="null">Tous</option>
+            <option *ngFor="let kyc of statutsKYC" [value]="kyc.code">{{kyc.libelle}}</option>
+          </select>
+        </div>
+        <div class="col-md-4 col-sm-12 mb-3">
+          <label class="form-label">Date de création</label>
+          <input type="date" class="form-control form-control-lg" formControlName="dateCreation" />
+        </div>
+      </div>
+
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-outline-warning me-2" (click)="resetForm()"
+                [disabled]="!hasSearchCriteria()">Reset</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </form>
+  </section>
+</ng-container>

@@ -1,0 +1,136 @@
+<!-- Formulaire de recherche -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">ID Évaluation (VGH ID)</label>
+        <input type="text" class="form-control form-control-lg" placeholder="VH ID"
+               formControlName="id" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Garantie Concernée (GPT ID)</label>
+        <select class="form-select form-select-lg" formControlName="garantiePretId">
+          <option [value]="null">Toutes les garanties</option>
+          <option *ngFor="let garantie of garantiesPret" [value]="garantie.id">{{garantie.ref}}</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Évaluateur</label>
+        <select class="form-select form-select-lg" formControlName="evaluateurId">
+          <option [value]="null">Tous</option>
+          <option *ngFor="let eval of evaluateurs" [value]="eval.id">{{eval.nom}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Motif de Réévaluation</label>
+        <select class="form-select form-select-lg" formControlName="motifReevaluation">
+          <option [value]="null">Tous les motifs</option>
+          <option *ngFor="let motif of motifs" [value]="motif.code">{{motif.libelle}}</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+<!-- Formulaire d'ajout/modification -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Référence -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Identification de l'Évaluation</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Évaluation (VGH ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Garantie Concernée <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="garantiePretId"
+                [class.is-invalid]="isFieldInvalid('garantiePretId')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let garantie of garantiesPret" [value]="garantie.id">{{garantie.ref}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('garantiePretId')">
+          {{getErrorMessage('garantiePretId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date d'Évaluation <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateEvaluation"
+               [class.is-invalid]="isFieldInvalid('dateEvaluation')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateEvaluation')">
+          {{getErrorMessage('dateEvaluation')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Évaluateur <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="evaluateurId"
+                [class.is-invalid]="isFieldInvalid('evaluateurId')">
+          <option [value]="null">Sélectionner...</option>
+          <option *ngFor="let eval of evaluateurs" [value]="eval.id">{{eval.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('evaluateurId')">
+          {{getErrorMessage('evaluateurId')}}
+        </div>
+      </div>
+    </div>
+    <!-- Détails de la valeur -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Valeurs et Justifications</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Valeur de Marché (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="VGH_VALEUR_MARCHE"
+               formControlName="valeurMarche" [class.is-invalid]="isFieldInvalid('valeurMarche')" min="1" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('valeurMarche')">
+          {{getErrorMessage('valeurMarche')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Valeur de Liquidation (FCFA) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="VGH_VALEUR_LIQUIDATION"
+               formControlName="valeurLiquidation" [class.is-invalid]="isFieldInvalid('valeurLiquidation')" min="1" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('valeurLiquidation')">
+          {{getErrorMessage('valeurLiquidation')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Motif de Réévaluation <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="motifReevaluation"
+                [class.is-invalid]="isFieldInvalid('motifReevaluation')">
+          <option *ngFor="let motif of motifs" [value]="motif.code">{{motif.libelle}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('motifReevaluation')">
+          {{getErrorMessage('motifReevaluation')}}
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12 col-sm-12 mb-3">
+        <label class="form-label">Référence du Rapport d'Expertise (VGH_SUPPORT_DOCUMENTAIRE)</label>
+        <input type="text" class="form-control form-control-lg" placeholder="Ex: Rapport_Expert_45_2024"
+               formControlName="supportDocumentaire" />
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,183 @@
+<section *ngIf="isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Client (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control form-control-lg"
+          placeholder="CLI004"
+          formControlName="cliId"
+        />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Liste de Sanction (P.31)</label>
+        <select class="form-select form-select-lg" formControlName="lisSanId">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let liste of listesSanction" [value]="liste.id">
+            {{ liste.nom }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Statut du Gel</label>
+        <select
+          class="form-select form-select-lg"
+          formControlName="lcsStatutGel"
+        >
+          <option [value]="null">Tous</option>
+          <option [value]="true">Avoirs Gelés</option>
+          <option [value]="false">Vigilance sans Gel</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">
+          Fermer
+        </button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">
+          Rechercher
+        </button>
+      </div>
+    </div>
+  </form>
+</section>
+<section *ngIf="!isSearch" style="padding: 20px">
+  <form [formGroup]="form">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-danger border-bottom pb-2">
+          Fiche de Sanction N° {{ modelData?.id }} (8.03)
+        </h5>
+      </div>
+    </div>
+
+    <!-- Lecture Seule -->
+    <div class="row bg-light p-3 mb-4 rounded">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Client Cible (CLI_ID)</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="modelData?.nomClient + ' (' + modelData?.cliId + ')'"
+          readonly
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Liste Déclencheuse (LIS_SAN_ID)</label>
+        <input
+          type="text"
+          class="form-control"
+          [value]="getNomListe(modelData?.lisSanId)"
+          readonly
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Date du Hit de Sanction (LCS_DATE_HIT)</label>
+        <input
+          type="datetime-local"
+          class="form-control"
+          formControlName="lcsDateHit"
+          readonly
+        />
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Référence Dossier Contentieux (DCO_ID)</label>
+        <input
+          type="text"
+          class="form-control"
+          formControlName="dcoId"
+          placeholder="N/A"
+          readonly
+        />
+        <small class="text-muted"
+          >Si le hit est lié à une procédure légale (5.07).</small
+        >
+      </div>
+    </div>
+
+    <!-- Gestion du Blocage et de la Levée -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-warning border-bottom pb-2">
+          Statut et Levée de Sanction
+        </h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label"
+          >Statut du Gel d'Avoirs (LCS_STATUT_GEL)
+          <small style="color: red">*</small></label
+        >
+        <select
+          class="form-select form-select-lg"
+          formControlName="lcsStatutGel"
+        >
+          <option [value]="true">VRAI (Avoirs et Transactions bloqués)</option>
+          <option [value]="false">FAUX (Client marqué, mais pas de gel)</option>
+        </select>
+        <small
+          class="text-muted text-danger"
+          *ngIf="
+            form.get('lcsStatutGel')?.value === true && !modelData?.lcsDateLevee
+          "
+        >
+          Les transactions sont refusées. Nécessite une décision (8.02) pour la
+          levée.
+        </small>
+      </div>
+      <div class="col-md-6 col-sm-12 mb-3">
+        <label class="form-label">Date de Levée du Hit (LCS_DATE_LEVEE)</label>
+        <input
+          type="datetime-local"
+          class="form-control form-control-lg"
+          formControlName="lcsDateLevee"
+        />
+        <small class="text-muted"
+          >Renseigner pour marquer la fin de la période de sanction ou du faux
+          positif.</small
+        >
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12 mb-3">
+        <label class="form-label"
+          >Justification du Blocage/Suivi (LCS_JUSTIFICATION_BLOCAGE)
+          <small style="color: red">*</small></label
+        >
+        <textarea
+          class="form-control"
+          rows="4"
+          formControlName="lcsJustificationBlocage"
+          [class.is-invalid]="isFieldInvalid('lcsJustificationBlocage')"
+        ></textarea>
+        <div
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('lcsJustificationBlocage')"
+        >
+          {{ getErrorMessage('lcsJustificationBlocage') }}
+        </div>
+        <small class="text-muted"
+          >Motif du blocage préventif et/ou les raisons du maintien de la
+          vigilance (226).</small
+        >
+      </div>
+    </div>
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">
+        Fermer
+      </button>
+      <button
+        type="button"
+        class="btn btn-warning"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        Mettre à Jour le Statut de Sanction
+      </button>
+    </div>
+  </form>
+</section>

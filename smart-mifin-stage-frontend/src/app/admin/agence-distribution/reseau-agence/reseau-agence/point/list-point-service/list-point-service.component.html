@@ -1,0 +1,202 @@
+<div class="row">
+  <div class="col-sm-12">
+    <div class="page-title-box">
+      <div class="row">
+        <div class="col">
+          <h4 class="page-title">Gestion des Points de Service (12.02)</h4>
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="javascript:void(0);">Distribution et Agences</a>
+            </li>
+            <li class="breadcrumb-item active">Points de Service</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="card-title">
+              Unités opérationnelles rattachées aux agences
+            </h4>
+          </div>
+          <div class="col-auto">
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="openSearchModal()"
+                title="Rechercher"
+              >
+                <i class="las la-search"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning btn-sm"
+                (click)="exportToExcel()"
+                title="Exporter"
+              >
+                <i class="las la-file-download"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="openAddModal('lg')"
+              >
+                <i class="las la-plus me-1"></i> Déclarer Nouveau Point
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <app-table-header />
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 table-centered">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" sortable="id" (sort)="onSort($event)">
+                  Réf. Point (POS_ID)
+                </th>
+                <th scope="col" sortable="nom" (sort)="onSort($event)">
+                  Libellé du Point
+                </th>
+                <th scope="col" sortable="nomAgence" (sort)="onSort($event)">
+                  Agence de Rattachement
+                </th>
+                <th
+                  scope="col"
+                  sortable="nomTypePointService"
+                  (sort)="onSort($event)"
+                >
+                  Type (P.35)
+                </th>
+                <th
+                  scope="col"
+                  sortable="estGuichetCaisse"
+                  (sort)="onSort($event)"
+                >
+                  Fonction Caisse
+                </th>
+                <th scope="col" sortable="estActif" (sort)="onSort($event)">
+                  Statut
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (point of produits$ | async; track point.id) {
+                <tr>
+                  <td>
+                    <span class="fw-semibold">{{ point?.id }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ point?.nom }}</span>
+                    <small class="d-block text-muted">{{
+                      point?.adresse
+                    }}</small>
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{ point?.nomAgence }}</span>
+                    <small class="d-block text-muted"
+                      >Horaires: {{ point?.horaireOuverture }}</small
+                    >
+                  </td>
+                  <td>
+                    <span class="fw-semibold">{{
+                      point?.nomTypePointService
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getGuichetCaisseClass(point.estGuichetCaisse)"
+                    >
+                      {{
+                        point.estGuichetCaisse
+                          ? 'GUICHET CAISSE'
+                          : 'SERVICE SIMPLE'
+                      }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="getStatutBadgeClass(point.estActif)"
+                    >
+                      {{ point.estActif ? 'ACTIF' : 'INACTIF' }}
+                    </span>
+                  </td>
+                  <td class="text-end" style="min-width: 150px">
+                    <div class="dropdown d-inline-block" ngbDropdown>
+                      <a
+                        class="btn btn-sm btn-soft-primary"
+                        (click)="openEditModal(point)"
+                        title="Voir/Modifier la Fiche"
+                      >
+                        <i class="las la-edit me-1"></i>
+                      </a>
+                      <a
+                        class="dropdown-toggle arrow-none"
+                        ngbDropdownToggle
+                        href="javascript:void(0);"
+                        role="button"
+                      >
+                        <i class="las la-ellipsis-v fs-20 text-muted"></i>
+                      </a>
+                      <div
+                        class="dropdown-menu dropdown-menu-end"
+                        ngbDropdownMenu
+                      >
+                        <a
+                          class="dropdown-item text-primary"
+                          href="javascript:void(0);"
+                          ><i class="las la-users me-2"></i>Agents Associés</a
+                        >
+                        <a
+                          class="dropdown-item text-warning"
+                          *ngIf="point.estGuichetCaisse"
+                          href="javascript:void(0);"
+                          ><i class="las la-cash-register me-2"></i>Voir Caisses
+                          Rattachées (4.02)</a
+                        >
+                        <div class="dropdown-divider"></div>
+                        <a
+                          class="dropdown-item text-danger"
+                          *ngIf="point.estActif"
+                          href="javascript:void(0);"
+                          ><i class="las la-times-circle me-2"></i>Désactiver le
+                          Point</a
+                        >
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="text-center py-5">
+                      <i
+                        class="las la-map-pin"
+                        style="font-size: 3rem; color: #ccc"
+                      ></i>
+                      <p class="text-muted mt-3">
+                        Aucun point de service décentralisé n'est enregistré.
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-table-footer [total]="total$" />
+      </div>
+    </div>
+  </div>
+</div>

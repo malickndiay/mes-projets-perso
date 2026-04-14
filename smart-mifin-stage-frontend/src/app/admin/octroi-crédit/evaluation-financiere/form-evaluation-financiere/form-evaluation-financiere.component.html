@@ -1,0 +1,200 @@
+<!-- Formulaire de recherche (basé sur agent.pdf) -->
+<section *ngIf="isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Évaluation (EFL_ID)</label>
+        <input type="text" class="form-control form-control-lg" placeholder="EV001" formControlName="id" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">ID Demande (DCR_ID)</label>
+        <select class="form-select form-select-lg" formControlName="dcrId">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.id}} - {{demande.clientNom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Méthode d'Analyse</label>
+        <select class="form-select form-select-lg" formControlName="mtcId">
+          <option [value]="null">Toutes</option>
+          <option *ngFor="let methode of methodesCalcul" [value]="methode.id">{{methode.nom}}</option>
+        </select>
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Conformité BIC</label>
+        <select class="form-select form-select-lg" formControlName="conformiteBic">
+          <option [value]="null">Tous</option>
+          <option [value]="true">Conforme (VRAI)</option>
+          <option [value]="false">Incident/Non conforme (FAUX)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Revenu Min estimé (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="100000" formControlName="revenuMin" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Capacité Remb. Min (FCFA)</label>
+        <input type="number" class="form-control form-control-lg" placeholder="50000" formControlName="capaciteMin" />
+      </div>
+      <div class="col-md-3 col-sm-12 mb-3">
+        <label class="form-label">Date Évaluation Min</label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateEvaluationMin" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="modal-footer mt-3">
+        <button type="button" class="btn btn-secondary" (click)="close()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="doSearch()">Rechercher</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Formulaire d'ajout/modification (basé sur agent.pdf) -->
+<section *ngIf="!isSearch" style="padding: 20px;">
+  <form [formGroup]="form">
+    <!-- Référence de la Demande -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Identification de l'Évaluation</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3" *ngIf="isEditMode">
+        <label class="form-label">ID Évaluation (EFL_ID)</label>
+        <input type="text" class="form-control form-control-lg" formControlName="id" readonly />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Demande de Crédit (DCR_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="dcrId"
+                [class.is-invalid]="isFieldInvalid('dcrId')">
+          <option [value]="null">Sélectionner la demande...</option>
+          <option *ngFor="let demande of demandesCredit" [value]="demande.id">{{demande.id}} - {{demande.clientNom}} ({{demande.montant | number}} FCFA)</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dcrId')">
+          {{getErrorMessage('dcrId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Méthode d'Analyse (MTC_ID) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="mtcId"
+                [class.is-invalid]="isFieldInvalid('mtcId')">
+          <option *ngFor="let methode of methodesCalcul" [value]="methode.id">{{methode.nom}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('mtcId')">
+          {{getErrorMessage('mtcId')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Date de l'Évaluation <small style="color: red;">*</small></label>
+        <input type="date" class="form-control form-control-lg" formControlName="dateEvaluation"
+               [class.is-invalid]="isFieldInvalid('dateEvaluation')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('dateEvaluation')">
+          {{getErrorMessage('dateEvaluation')}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyse Revenus et Capacité -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Analyse Financière (EFL)</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Revenu Mensuel Estimé <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="150000"
+               formControlName="revenuMensuelEstime" [class.is-invalid]="isFieldInvalid('revenuMensuelEstime')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('revenuMensuelEstime')">
+          {{getErrorMessage('revenuMensuelEstime')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Dépenses Mensuelles Estimées <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="75000"
+               formControlName="depensesMensuellesEstimees" [class.is-invalid]="isFieldInvalid('depensesMensuellesEstimees')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('depensesMensuellesEstimees')">
+          {{getErrorMessage('depensesMensuellesEstimees')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Capacité de Remboursement Calculée</label>
+        <input type="text" class="form-control form-control-lg fw-bold" readonly
+               [value]="form.get('capaciteRemboursementCalculee')?.value | number: '1.0-0'" />
+        <small class="text-muted">Excédent de trésorerie (Revenus - Dépenses)</small>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Ratio Dette/Revenu (0.00 à 1.00) <small style="color: red;">*</small></label>
+        <input type="number" class="form-control form-control-lg" placeholder="0.25" step="0.01"
+               formControlName="ratioDetteRevenu" [class.is-invalid]="isFieldInvalid('ratioDetteRevenu')" />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('ratioDetteRevenu')">
+          {{getErrorMessage('ratioDetteRevenu')}}
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Ratio Couverture Annuites</label>
+        <input type="number" class="form-control form-control-lg" placeholder="1.2" step="0.1"
+               formControlName="ratioCouvertureAnnuites" [class.is-invalid]="isFieldInvalid('ratioCouvertureAnnuites')" />
+      </div>
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Score Qualité Projet (EFL_SCORE_QUALITE_PROJET) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="scoreQualiteProjet"
+                [class.is-invalid]="isFieldInvalid('scoreQualiteProjet')">
+          <option *ngFor="let score of scoresQualite" [value]="score">{{score}}</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('scoreQualiteProjet')">
+          {{getErrorMessage('scoreQualiteProjet')}}
+        </div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-12 col-sm-12">
+        <label class="form-label">Flux de Trésorerie Projeté (EFL_FLUX_TRESORERIE_PROJETE)</label>
+        <textarea class="form-control form-control-lg" rows="2" formControlName="fluxTresorerieProjete"
+                  placeholder="Décrire le cash-flow ou les hypothèses clés du projet."></textarea>
+      </div>
+    </div>
+
+    <!-- Conformité BIC -->
+    <div class="row mb-4 mt-4">
+      <div class="col-12">
+        <h5 class="text-primary border-bottom pb-2">Conformité BIC</h5>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4 col-sm-12 mb-3">
+        <label class="form-label">Conformité BIC (EFL_CONFORMITE_BIC) <small style="color: red;">*</small></label>
+        <select class="form-select form-select-lg" formControlName="conformiteBic"
+                [class.is-invalid]="isFieldInvalid('conformiteBic')">
+          <option [value]="true">VRAI (Conforme / OK)</option>
+          <option [value]="false">FAUX (Incident ou Refus)</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('conformiteBic')">
+          {{getErrorMessage('conformiteBic')}}
+        </div>
+      </div>
+      <div class="col-md-8 col-sm-12 mb-3" *ngIf="form.get('conformiteBic')?.value === false">
+        <label class="form-label">Détail BIC (Motif Incident) <small style="color: red;">*</small></label>
+        <textarea class="form-control form-control-lg" rows="2" formControlName="detailBic"
+                  [class.is-invalid]="isFieldInvalid('detailBic')"
+                  placeholder="Détail des incidents de paiement ou de l'historique négatif (si BIC consulté)."></textarea>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('detailBic')">
+          {{getErrorMessage('detailBic')}}
+        </div>
+      </div>
+    </div>
+
+
+    <div class="modal-footer mt-4">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid" (click)="save()">
+        {{ isEditMode ? 'Mettre à jour l\'évaluation' : 'Enregistrer l\'évaluation' }}
+      </button>
+    </div>
+  </form>
+</section>
